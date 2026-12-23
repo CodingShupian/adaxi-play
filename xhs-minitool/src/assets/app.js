@@ -27,6 +27,7 @@
   var TRUTH_DARE_DECKS = DATA.TRUTH_DARE_DECKS;
   var TABOO_CARDS = DATA.TABOO_CARDS;
   var BOMB_PUNISHMENTS = DATA.BOMB_PUNISHMENTS;
+  var RoomCodec = global.AdaxiRoomCodec || null;
 
   var AVATARS = ['🦊', '🐱', '🐶', '🐼', '🐨', '🐯', '🦁', '🐸', '🐵', '🐰', '🐻', '🦄', '🐙', '🐳', '🦉', '🐧'];
   var COLORS = ['#FF6A1A', '#3FA9F5', '#FF5492', '#00D084', '#A77BFF', '#F7E018', '#4FE3F5', '#FF7A59', '#B8F24D', '#C084FC', '#56C2FF', '#FF9F1C'];
@@ -168,8 +169,119 @@
     return list;
   }
 
-  /* ==================== 1. 谁是卧底（含内部词库管理） ==================== */
+  /* ===== 离线房间码公共视图组件（适用于 4 款推理游戏） ===== */
+  function renderModeSwitch(prefix, mode) {
+    return (
+      '<div class="card">' +
+        '<div class="seg">' +
+          '<button type="button" class="seg-b ' + (mode === 'local' ? 'is-on' : '') + '" id="' + prefix + '-m-local">📱 同屏传玩</button>' +
+          '<button type="button" class="seg-b ' + (mode === 'room' ? 'is-on' : '') + '" id="' + prefix + '-m-room">🔢 离线房间码</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderJoinBox(prefix, digits, desc) {
+    return (
+      '<div class="card">' +
+        '<div class="lbl">🔑 加入好友房间（离线免联网）</div>' +
+        '<div class="sub mt-8 mb-8">' + esc(desc) + '</div>' +
+        '<input class="code-inp" id="' + prefix + '-join-inp" type="tel" inputmode="numeric" maxlength="10" placeholder="输入 ' + digits + ' 位数字房间码" />' +
+        '<button type="button" class="btn-ok mt-10" id="' + prefix + '-join-btn">🚀 加入房间</button>' +
+      '</div>'
+    );
+  }
+
+  function renderOfflineRoom(opts) {
+    var s = opts.state;
+    var players = s.players || [];
+    var chosen = s.mySeat ? players.find(function (x) { return x.seat === s.mySeat; }) : null;
+    var cardSpec = chosen ? opts.buildCard(chosen) : null;
+
+    enterGameView(
+      renderTopBar(opts.title, '<button type="button" class="mini-btn" id="rm-exit">重设</button>') +
+      '<div class="room-code-box">' +
+        '<div class="sub" style="color:#111111;font-weight:900;">🔢 离线房间码（念给朋友输入，每人用自己手机看牌）</div>' +
+        '<div class="room-code-num">' + esc(s.roomFormatted) + '</div>' +
+        '<div class="pill">' + esc(opts.summary) + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="row-between mb-8">' +
+          '<div class="lbl">' + (s.seatLocked ? '🔒 已锁定为 ' + s.mySeat + '号位' : '🪑 请选择你的座位号') + '</div>' +
+          (s.mySeat ? '<button type="button" class="mini-btn ' + (s.seatLocked ? 'is-on' : '') + '" id="rm-lock">' + (s.seatLocked ? '🔓 解锁换座' : '🔒 锁定本机座位') + '</button>' : '') +
+        '</div>' +
+        '<div class="seat-grid">' +
+          players.map(function (pl) {
+            var isMine = s.mySeat === pl.seat;
+            var dim = s.seatLocked && !isMine;
+            return (
+              '<button type="button" class="seat-btn ' + (isMine ? 'is-mine ' : '') + (dim ? 'is-locked-other' : '') + '" data-rmseat="' + pl.seat + '">' +
+                '<span>' + pl.avatar + ' ' + pl.seat + '号</span>' +
+                '<span class="seat-sub">' + (isMine ? (s.seatLocked ? '已锁定' : '已选') : '点选') + '</span>' +
+              '</button>'
+            );
+          }).join('') +
+        '</div>' +
+      '</div>' +
+      (chosen && cardSpec
+        ? '<div class="flip-box ' + (s.cardOpen ? 'is-open ' : '') + (s.cardOpen && cardSpec.extraClass ? cardSpec.extraClass : '') + '" id="rm-card">' +
+            (!s.cardOpen
+              ? '<div class="pill">' + chosen.seat + '号位 · 防偷看已隐藏</div><div class="giant-av">' + chosen.avatar + '</div><div class="cta-txt">👆 点击翻开我的身份牌</div>'
+              : cardSpec.openHtml
+            ) +
+          '</div>' +
+          '<button type="button" class="btn-warn" id="rm-toggle-card">' + (s.cardOpen ? '🔒 点击隐藏我的牌面' : '👆 翻开我的身份牌') + '</button>'
+        : '<div class="card center-col"><div class="sub">👆 先在上方点选你自己的座位号（1号~' + players.length + '号），再翻看本机专属牌面</div></div>'
+      ) +
+      (opts.helperLabel ? '<button type="button" class="btn-blue" id="rm-helper">' + esc(opts.helperLabel) + '</button>' : '') +
+      (s.roomIsHost ? '<button type="button" class="btn-main" id="rm-reroll">🔄 换一局新房间码</button>' : '')
+    );
+
+    bindHomeBtn();
+    onClick('rm-exit', function () {
+      s.phase = 'setup';
+      s.roomCode = '';
+      s.roomFormatted = '';
+      s.mySeat = 0;
+      s.seatLocked = false;
+      s.cardOpen = false;
+      opts.rerender();
+    });
+    onClick('rm-lock', function () {
+      vib('light');
+      s.seatLocked = !s.seatLocked;
+      toast(s.seatLocked ? '已锁定为 ' + s.mySeat + '号位，防止误触别人牌面' : '已解锁，可重新选择座位');
+      opts.rerender();
+    });
+    onAll(gameEl(), '[data-rmseat]', function (b) {
+      var seat = Number(b.getAttribute('data-rmseat'));
+      if (s.seatLocked && seat !== s.mySeat) {
+        toast('已锁定为 ' + s.mySeat + '号，点「解锁换座」可切换');
+        return;
+      }
+      vib('light');
+      s.mySeat = seat;
+      s.cardOpen = false;
+      opts.rerender();
+    });
+    var toggleCard = function () {
+      vib('light');
+      s.cardOpen = !s.cardOpen;
+      opts.rerender();
+    };
+    onClick('rm-card', toggleCard);
+    onClick('rm-toggle-card', toggleCard);
+    if (opts.onHelper) {
+      onClick('rm-helper', function () { vib('medium'); opts.onHelper(); });
+    }
+    if (s.roomIsHost && opts.onReroll) {
+      onClick('rm-reroll', function () { vib('medium'); opts.onReroll(); });
+    }
+  }
+
+  /* ==================== 1. 谁是卧底（同屏传玩 + 离线房间码 + 词库管理） ==================== */
   var ucState = {
+    mode: 'local',
     phase: 'setup',
     playerCount: 6,
     ucCount: 1,
@@ -186,8 +298,36 @@
     winner: '',
     winTitle: '',
     winReason: '',
-    wbCatId: ''
+    wbCatId: '',
+    roomCode: '',
+    roomFormatted: '',
+    roomIsHost: false,
+    mySeat: 0,
+    seatLocked: false,
+    cardOpen: false
   };
+
+  function createUcRoom(s) {
+    if (!RoomCodec) return;
+    var deal = RoomCodec.encodeUndercover({
+      playerCount: s.playerCount,
+      ucCount: s.ucCount,
+      blCount: s.blCount,
+      catId: s.catId,
+      showRole: s.showRole
+    }, WORD_CATEGORIES);
+    s.roomCode = deal.code;
+    s.roomFormatted = deal.formatted;
+    s.roomIsHost = true;
+    s.wordInfo = deal.wordInfo;
+    s.players = deal.players;
+    s.round = 1;
+    s.mySeat = 0;
+    s.seatLocked = false;
+    s.cardOpen = false;
+    s.phase = 'room';
+    Bridge.setKeepScreenOn(true);
+  }
 
   function renderUndercover() {
     var s = ucState;
@@ -203,7 +343,7 @@
         renderTopBar('📚 谁是卧底 · 词库管理', '<button type="button" class="mini-btn" id="uc-wb-back">返回组局</button>') +
         '<div class="card">' +
           '<div class="lbl">✨ 添加自定义词对（共 ' + totalPairs + ' 组可用）</div>' +
-          '<div class="sub mt-8">自定义词对会自动加入「我的自定义」分类；在小红书 9.46+ 客户端支持本地保存。</div>' +
+          '<div class="sub mt-8">自定义词对会自动加入「我的自定义」分类（单屏传玩可用）；在小红书 9.46+ 客户端支持本地保存。</div>' +
           '<div class="row-gap mt-10">' +
             '<input class="inp flex-1" id="wb-w1" maxlength="10" placeholder="词A（如：奶茶）" />' +
             '<input class="inp flex-1" id="wb-w2" maxlength="10" placeholder="词B（如：果茶）" />' +
@@ -258,13 +398,47 @@
       return;
     }
 
+    if (s.phase === 'room') {
+      var civCount = s.playerCount - s.ucCount - s.blCount;
+      renderOfflineRoom({
+        title: '🕵️ 谁是卧底 · 房间',
+        state: s,
+        summary: s.playerCount + '人局 · ' + civCount + '民 ' + s.ucCount + '卧 ' + s.blCount + '白 · ' + s.wordInfo.cat,
+        buildCard: function (pl) {
+          var isBlank = pl.role === 'blank';
+          var roleBadge = isBlank ? '🃏 白板' : s.showRole ? (pl.role === 'undercover' ? '🕵️ 卧底' : '🛡️ 平民') : '🤫 神秘身份（暗牌）';
+          return {
+            extraClass: isBlank ? 'is-gold' : '',
+            openHtml:
+              '<div class="pill">' + esc(s.wordInfo.cat) + '</div>' +
+              '<div class="pill pill-hl">' + roleBadge + '</div>' +
+              '<div class="giant-word">' + (isBlank ? '白 板' : esc(pl.word)) + '</div>' +
+              '<div class="sub">' + (isBlank ? '无词语，听大家描述伪装自己！' : '记住你的词，再次点击即可隐藏防偷看') + '</div>'
+          };
+        },
+        helperLabel: '🗳️ 打开记票淘汰 / 亮牌复盘',
+        onHelper: function () { s.phase = 'play'; renderUndercover(); },
+        onReroll: function () {
+          createUcRoom(s);
+          toast('已换新房间码：' + s.roomFormatted);
+          renderUndercover();
+        },
+        rerender: renderUndercover
+      });
+      return;
+    }
+
     if (s.phase === 'setup') {
       Bridge.setKeepScreenOn(false);
       var civ = s.playerCount - s.ucCount - s.blCount;
-      var totalCount = allCats.reduce(function (acc, c) { return acc + c.pairs.length; }, 0);
+      var catsToShow = s.mode === 'room' ? WORD_CATEGORIES : allCats;
+      var totalCount = catsToShow.reduce(function (acc, c) { return acc + c.pairs.length; }, 0);
       enterGameView(
         renderTopBar('🕵️ 谁是卧底', '<button type="button" class="mini-btn" id="uc-open-wb">📚 词库</button>') +
+        renderModeSwitch('uc', s.mode) +
+        (s.mode === 'room' ? renderJoinBox('uc', 8, '输入房主屏幕上的 8 位数字房间码，即可自选座位用自己手机看词（无需联网）') : '') +
         '<div class="card">' +
+          (s.mode === 'room' ? '<div class="lbl mb-8">👑 我是房主 · 设置本局人数与身份</div>' : '') +
           '<div class="row-between">' +
             '<div><div class="lbl">总人数（3–16人）</div><div class="sub">平民 ' + civ + ' · 卧底 ' + s.ucCount + ' · 白板 ' + s.blCount + '</div></div>' +
             '<div class="stepper">' +
@@ -287,7 +461,7 @@
           '<div class="lbl mb-8">🗂️ 词库分类（共 ' + totalCount + ' 组词对）</div>' +
           '<div class="chips-wrap">' +
             '<button type="button" class="chip ' + (s.catId === '' ? 'is-on' : '') + '" data-cid="">🎲 全部分类随机</button>' +
-            allCats.map(function (c) {
+            catsToShow.map(function (c) {
               return '<button type="button" class="chip ' + (s.catId === c.id ? 'is-on' : '') + '" data-cid="' + esc(c.id) + '">' + c.icon + ' ' + esc(c.name) + '</button>';
             }).join('') +
           '</div>' +
@@ -298,10 +472,19 @@
             '<button type="button" class="seg-b ' + (s.showRole ? 'is-on' : '') + '" id="uc-open">明身份模式</button>' +
           '</div>' +
         '</div>' +
-        '<button type="button" class="btn-main" id="uc-start">🃏 开始发牌（' + s.playerCount + '人局）</button>'
+        (s.mode === 'room'
+          ? '<button type="button" class="btn-main" id="uc-create-room">🔢 创建房间号</button>'
+          : '<button type="button" class="btn-main" id="uc-start">🃏 开始发牌（' + s.playerCount + '人局）</button>'
+        )
       );
       bindHomeBtn();
       onClick('uc-open-wb', function () { s.phase = 'wordbank'; renderUndercover(); });
+      onClick('uc-m-local', function () { s.mode = 'local'; renderUndercover(); });
+      onClick('uc-m-room', function () {
+        s.mode = 'room';
+        if (s.catId === '__custom__') s.catId = '';
+        renderUndercover();
+      });
       onClick('uc-pm', function () {
         if (s.playerCount > 3) {
           s.playerCount -= 1;
@@ -329,8 +512,37 @@
       });
       onClick('uc-blind', function () { s.showRole = false; renderUndercover(); });
       onClick('uc-open', function () { s.showRole = true; renderUndercover(); });
+      onClick('uc-create-room', function () {
+        vib('medium');
+        createUcRoom(s);
+        renderUndercover();
+      });
+      onClick('uc-join-btn', function () {
+        if (!RoomCodec) return;
+        var inp = document.getElementById('uc-join-inp');
+        var res = RoomCodec.decodeUndercover(inp ? inp.value : '', WORD_CATEGORIES);
+        if (!res.ok) { toast(res.error); return; }
+        vib('medium');
+        s.roomCode = res.code;
+        s.roomFormatted = res.formatted;
+        s.roomIsHost = false;
+        s.playerCount = res.playerCount;
+        s.ucCount = res.ucCount;
+        s.blCount = res.blCount;
+        s.showRole = res.showRole;
+        s.wordInfo = res.wordInfo;
+        s.players = res.players;
+        s.round = 1;
+        s.mySeat = 0;
+        s.seatLocked = false;
+        s.cardOpen = false;
+        s.phase = 'room';
+        Bridge.setKeepScreenOn(true);
+        renderUndercover();
+      });
       onClick('uc-start', function () {
         vib('medium');
+        s.roomCode = '';
         var cats = s.catId ? allCats.filter(function (c) { return c.id === s.catId; }) : allCats;
         if (cats.length === 0) cats = WORD_CATEGORIES;
         var cat = cats[Math.floor(Math.random() * cats.length)];
@@ -455,8 +667,9 @@
     if (s.phase === 'play') {
       var bad = s.players.filter(function (x) { return x.alive && x.role !== 'civilian'; }).length;
       var aliveCount = s.players.filter(function (x) { return x.alive; }).length;
+      var ucExtra = (s.roomCode ? '<button type="button" class="mini-btn" id="uc-back-room">🔢 房间</button>' : '') + '<button type="button" class="mini-btn" id="uc-reveal-all">提前亮牌</button>';
       enterGameView(
-        renderTopBar('第 ' + s.round + ' 轮 · 发言与投票', '<button type="button" class="mini-btn" id="uc-reveal-all">提前亮牌</button>') +
+        renderTopBar('第 ' + s.round + ' 轮 · 发言与投票', ucExtra) +
         '<div class="stat-bar">' +
           '<span>👥 存活 ' + aliveCount + '/' + s.players.length + '</span>' +
           '<span>🕵️ 尚存卧底/白板 ' + bad + '</span>' +
@@ -475,6 +688,7 @@
         '</div>'
       );
       bindHomeBtn();
+      onClick('uc-back-room', function () { s.phase = 'room'; renderUndercover(); });
       onClick('uc-reveal-all', function () {
         s.phase = 'result'; s.winner = 'civilian'; s.winTitle = '🔓 本局已提前亮牌'; s.winReason = '全员身份与词语复盘如下';
         renderUndercover();
@@ -525,31 +739,91 @@
     onClick('uc-again', function () { s.phase = 'setup'; renderUndercover(); });
   }
 
-  /* ==================== 2. 间谍危机 Spyfall ==================== */
-  var spyState = { phase: 'setup', count: 6, loc: null, players: [], idx: 0, flipped: false, crossed: {}, secs: 480, winTitle: '', winReason: '' };
+  /* ==================== 2. 间谍危机 Spyfall（同屏传玩 + 离线房间码） ==================== */
+  var spyState = {
+    mode: 'local', phase: 'setup', count: 6, loc: null, players: [], idx: 0, flipped: false,
+    crossed: {}, secs: 480, winTitle: '', winReason: '',
+    roomCode: '', roomFormatted: '', roomIsHost: false, mySeat: 0, seatLocked: false, cardOpen: false
+  };
+  function createSpyRoom(s) {
+    if (!RoomCodec) return;
+    var deal = RoomCodec.encodeSpyfall(s.count, SPYFALL_LOCATIONS);
+    s.roomCode = deal.code; s.roomFormatted = deal.formatted; s.roomIsHost = true;
+    s.count = deal.count; s.loc = deal.loc; s.players = deal.players;
+    s.crossed = {}; s.secs = 480; s.mySeat = 0; s.seatLocked = false; s.cardOpen = false;
+    s.phase = 'room';
+    Bridge.setKeepScreenOn(true);
+  }
   function renderSpyfall() {
     var s = spyState;
     setCleanup(null, null);
+
+    if (s.phase === 'room') {
+      renderOfflineRoom({
+        title: '🗺️ 间谍危机 · 房间',
+        state: s,
+        summary: s.count + '人局 · 1名间谍 · 30个秘密地点随机',
+        buildCard: function (pl) {
+          return {
+            extraClass: pl.isSpy ? 'is-red' : '',
+            openHtml: pl.isSpy
+              ? '<div class="pill pill-hl">🕵️ 你是间谍！</div><div class="giant-word">未知地点</div><div class="sub">伪装自己并从别人问答中反推秘密地点！</div>'
+              : '<div class="pill">📍 秘密地点</div><div class="giant-word">' + s.loc.icon + ' ' + esc(s.loc.name) + '</div><div class="pill pill-hl">职业：' + esc(pl.role) + '</div>'
+          };
+        },
+        helperLabel: '⏱️ 打开倒计时 & 30地点排除表',
+        onHelper: function () { s.phase = 'play'; renderSpyfall(); },
+        onReroll: function () {
+          createSpyRoom(s);
+          toast('已换新房间码：' + s.roomFormatted);
+          renderSpyfall();
+        },
+        rerender: renderSpyfall
+      });
+      return;
+    }
 
     if (s.phase === 'setup') {
       Bridge.setKeepScreenOn(false);
       enterGameView(
         renderTopBar('🗺️ 间谍危机 · Spyfall') +
+        renderModeSwitch('sp', s.mode) +
+        (s.mode === 'room' ? renderJoinBox('sp', 6, '输入房主屏幕上的 6 位数字房间码，自选座位查看秘密地点与职业（无需联网）') : '') +
         '<div class="card">' +
-          '<div class="lbl">30 大秘密地点 × 180 个专属职业</div>' +
+          '<div class="lbl">' + (s.mode === 'room' ? '👑 我是房主 · 设置人数' : '30 大秘密地点 × 180 个专属职业') + '</div>' +
           '<div class="sub mt-8">除间谍外，所有人拿到同一个秘密地点和各自职业。轮流互问，平民揪出间谍，间谍伺机猜出地点！</div>' +
           '<div class="row-between mt-12">' +
             '<span class="lbl">玩家人数（3–12人）</span>' +
             '<div class="stepper"><button type="button" class="sbtn" id="sp-m">−</button><span class="sval">' + s.count + '</span><button type="button" class="sbtn" id="sp-p">+</button></div>' +
           '</div>' +
         '</div>' +
-        '<button type="button" class="btn-main" id="sp-go">🗺️ 发牌开始（' + s.count + '人局）</button>'
+        (s.mode === 'room'
+          ? '<button type="button" class="btn-main" id="sp-create-room">🔢 创建房间号</button>'
+          : '<button type="button" class="btn-main" id="sp-go">🗺️ 发牌开始（' + s.count + '人局）</button>'
+        )
       );
       bindHomeBtn();
+      onClick('sp-m-local', function () { s.mode = 'local'; renderSpyfall(); });
+      onClick('sp-m-room', function () { s.mode = 'room'; renderSpyfall(); });
       onClick('sp-m', function () { if (s.count > 3) { s.count -= 1; renderSpyfall(); } });
       onClick('sp-p', function () { if (s.count < 12) { s.count += 1; renderSpyfall(); } });
+      onClick('sp-create-room', function () { vib('medium'); createSpyRoom(s); renderSpyfall(); });
+      onClick('sp-join-btn', function () {
+        if (!RoomCodec) return;
+        var inp = document.getElementById('sp-join-inp');
+        var res = RoomCodec.decodeSpyfall(inp ? inp.value : '', SPYFALL_LOCATIONS);
+        if (!res.ok) { toast(res.error); return; }
+        vib('medium');
+        s.roomCode = res.code; s.roomFormatted = res.formatted; s.roomIsHost = false;
+        s.count = res.count; s.loc = res.loc; s.players = res.players;
+        s.crossed = {}; s.secs = 480; s.mySeat = 0; s.seatLocked = false; s.cardOpen = false;
+        s.phase = 'room';
+        Bridge.setKeepScreenOn(true);
+        renderSpyfall();
+      });
       onClick('sp-go', function () {
         vib('medium');
+        s.roomCode = '';
         var loc = SPYFALL_LOCATIONS[Math.floor(Math.random() * SPYFALL_LOCATIONS.length)];
         var spySeat = Math.floor(Math.random() * s.count) + 1;
         var roles = shuffle(loc.roles);
@@ -602,7 +876,7 @@
 
     if (s.phase === 'play') {
       enterGameView(
-        renderTopBar('🗺️ 问答推理中') +
+        renderTopBar('🗺️ 问答推理中', s.roomCode ? '<button type="button" class="mini-btn" id="sp-back-room">🔢 房间</button>' : '') +
         '<div class="card row-between">' +
           '<div><div class="sub">⏱️ 倒计时</div><div class="clock-big" id="sp-clk">' + formatClock(s.secs) + '</div></div>' +
           '<div class="row-gap"><button type="button" class="mini-btn" id="sp-guess">🕵️ 抢猜</button><button type="button" class="mini-btn" id="sp-accuse">🚨 指认</button></div>' +
@@ -617,6 +891,7 @@
         '</div>'
       );
       bindHomeBtn();
+      onClick('sp-back-room', function () { s.phase = 'room'; renderSpyfall(); });
       var iv = setInterval(function () {
         if (document.hidden) return;
         if (s.secs > 0) {
@@ -708,28 +983,95 @@
     hunter: { name: '猎人', icon: '🔫', camp: 'god' },
     guard: { name: '守卫', icon: '🛡️', camp: 'god' }
   };
-  var wwState = { phase: 'setup', presetId: 'p9', players: [], idx: 0, flipped: false, day: 1, step: 'wolf', kill: 0, guard: 0, saveUsed: false, poisonUsed: false, dawnMsg: '', judgeOpen: false, winTitle: '' };
+  var wwState = {
+    mode: 'local', phase: 'setup', presetId: 'p9', presetName: '', players: [], idx: 0, flipped: false,
+    day: 1, step: 'wolf', kill: 0, guard: 0, saveUsed: false, poisonUsed: false, dawnMsg: '', judgeOpen: false, winTitle: '',
+    roomCode: '', roomFormatted: '', roomIsHost: false, mySeat: 0, seatLocked: false, cardOpen: false
+  };
+
+  function createWwRoom(s) {
+    if (!RoomCodec) return;
+    var pIdx = wwPresets.findIndex(function (x) { return x.id === s.presetId; });
+    if (pIdx < 0) pIdx = 0;
+    var deal = RoomCodec.encodeWerewolf(pIdx, wwPresets, wwMeta);
+    s.roomCode = deal.code; s.roomFormatted = deal.formatted; s.roomIsHost = true;
+    s.presetId = deal.presetId; s.presetName = deal.presetName; s.players = deal.players;
+    s.day = 1; s.step = 'wolf'; s.kill = 0; s.saveUsed = false; s.poisonUsed = false; s.judgeOpen = false;
+    s.mySeat = 0; s.seatLocked = false; s.cardOpen = false;
+    s.phase = 'room';
+    Bridge.setKeepScreenOn(true);
+  }
 
   function renderWerewolf() {
     var s = wwState;
+
+    if (s.phase === 'room') {
+      renderOfflineRoom({
+        title: '🐺 狼人杀 · 房间',
+        state: s,
+        summary: s.presetName || (s.players.length + '人局'),
+        buildCard: function (pl) {
+          return {
+            extraClass: pl.camp === 'wolf' ? 'is-red' : '',
+            openHtml:
+              '<div class="giant-av">' + pl.icon + '</div>' +
+              '<div class="giant-word">' + esc(pl.name) + '</div>' +
+              '<div class="pill">' + (pl.camp === 'wolf' ? '🐺 狼人阵营' : '✨ 好人阵营') + '</div>'
+          };
+        },
+        helperLabel: '🌙 打开法官主持台（天黑闭眼流程）',
+        onHelper: function () { s.step = 'wolf'; s.kill = 0; s.phase = 'night'; renderWerewolf(); },
+        onReroll: function () {
+          createWwRoom(s);
+          toast('已换新房间码：' + s.roomFormatted);
+          renderWerewolf();
+        },
+        rerender: renderWerewolf
+      });
+      return;
+    }
+
     if (s.phase === 'setup') {
       Bridge.setKeepScreenOn(false);
       enterGameView(
         renderTopBar('🐺 狼人杀 · 法官助手') +
+        renderModeSwitch('ww', s.mode) +
+        (s.mode === 'room' ? renderJoinBox('ww', 6, '输入房主屏幕上的 6 位数字房间码，自选座位用自己手机看身份牌（无需联网）') : '') +
         '<div class="card">' +
-          '<div class="lbl mb-8">选择经典面杀板子</div>' +
+          '<div class="lbl mb-8">' + (s.mode === 'room' ? '👑 我是房主 · 选择面杀板子' : '选择经典面杀板子') + '</div>' +
           '<div class="list-col">' +
             wwPresets.map(function (p) {
               return '<button type="button" class="chip ' + (s.presetId === p.id ? 'is-on' : '') + '" data-wp="' + p.id + '">' + esc(p.name) + '</button>';
             }).join('') +
           '</div>' +
         '</div>' +
-        '<button type="button" class="btn-main" id="ww-start">🐺 开始发身份牌</button>'
+        (s.mode === 'room'
+          ? '<button type="button" class="btn-main" id="ww-create-room">🔢 创建房间号</button>'
+          : '<button type="button" class="btn-main" id="ww-start">🐺 开始发身份牌</button>'
+        )
       );
       bindHomeBtn();
+      onClick('ww-m-local', function () { s.mode = 'local'; renderWerewolf(); });
+      onClick('ww-m-room', function () { s.mode = 'room'; renderWerewolf(); });
       onAll(gameEl(), '[data-wp]', function (b) { s.presetId = b.getAttribute('data-wp'); renderWerewolf(); });
+      onClick('ww-create-room', function () { vib('medium'); createWwRoom(s); renderWerewolf(); });
+      onClick('ww-join-btn', function () {
+        if (!RoomCodec) return;
+        var inp = document.getElementById('ww-join-inp');
+        var res = RoomCodec.decodeWerewolf(inp ? inp.value : '', wwPresets, wwMeta);
+        if (!res.ok) { toast(res.error); return; }
+        vib('medium');
+        s.roomCode = res.code; s.roomFormatted = res.formatted; s.roomIsHost = false;
+        s.presetId = res.presetId; s.presetName = res.presetName; s.players = res.players;
+        s.day = 1; s.step = 'wolf'; s.kill = 0; s.saveUsed = false; s.poisonUsed = false; s.judgeOpen = false;
+        s.mySeat = 0; s.seatLocked = false; s.cardOpen = false;
+        s.phase = 'room';
+        Bridge.setKeepScreenOn(true);
+        renderWerewolf();
+      });
       onClick('ww-start', function () {
         vib('medium');
+        s.roomCode = '';
         var pre = wwPresets.find(function (x) { return x.id === s.presetId; }) || wwPresets[0];
         s.players = shuffle(pre.roles).map(function (rid, i) {
           return Object.assign({ seat: i + 1, avatar: AVATARS[i % AVATARS.length], rid: rid, alive: true }, wwMeta[rid]);
@@ -785,7 +1127,7 @@
         seer: '🔮 预言家请睁眼，点选查验座位'
       };
       enterGameView(
-        renderTopBar('🌙 第 ' + s.day + ' 夜 · 法官台') +
+        renderTopBar('🌙 第 ' + s.day + ' 夜 · 法官台', s.roomCode ? '<button type="button" class="mini-btn" id="ww-back-room">🔢 房间</button>' : '') +
         '<div class="card">' +
           '<div class="lbl">' + titleMap[s.step] + '</div>' +
           (s.step === 'witch' ? '<div class="row-gap mt-10"><button type="button" class="mini-btn" id="ww-save" ' + (s.saveUsed || !s.kill ? 'disabled' : '') + '>💚 解药救 ' + s.kill + '号</button><button type="button" class="mini-btn" id="ww-skip">⏭️ 不用药继续</button></div>' : '') +
@@ -797,6 +1139,7 @@
         '</div>'
       );
       bindHomeBtn();
+      onClick('ww-back-room', function () { s.phase = 'room'; renderWerewolf(); });
       if (s.step === 'witch') {
         onClick('ww-save', function () { s.saveUsed = true; s.kill = 0; s.step = 'seer'; renderWerewolf(); });
         onClick('ww-skip', function () { s.step = 'seer'; renderWerewolf(); });
@@ -881,16 +1224,61 @@
     7: { roles: ['merlin', 'percival', 'servant', 'servant', 'morgana', 'assassin', 'minion'], quests: [2, 3, 3, 4, 4] },
     8: { roles: ['merlin', 'percival', 'servant', 'servant', 'servant', 'morgana', 'assassin', 'minion'], quests: [3, 4, 4, 5, 5] }
   };
-  var avState = { phase: 'setup', count: 6, players: [], idx: 0, flipped: false, quests: [], qIdx: 0, goodW: 0, evilW: 0, team: [], voteIdx: 0, fails: 0, winTitle: '' };
+  var avState = {
+    mode: 'local', phase: 'setup', count: 6, players: [], idx: 0, flipped: false,
+    quests: [], qIdx: 0, goodW: 0, evilW: 0, team: [], voteIdx: 0, fails: 0, winTitle: '',
+    roomCode: '', roomFormatted: '', roomIsHost: false, mySeat: 0, seatLocked: false, cardOpen: false
+  };
+
+  function createAvRoom(s) {
+    if (!RoomCodec) return;
+    var deal = RoomCodec.encodeAvalon(s.count, avPresets, avRolesMap);
+    s.roomCode = deal.code; s.roomFormatted = deal.formatted; s.roomIsHost = true;
+    s.count = deal.count; s.players = deal.players; s.quests = deal.quests;
+    s.qIdx = 0; s.goodW = 0; s.evilW = 0; s.team = [];
+    s.mySeat = 0; s.seatLocked = false; s.cardOpen = false;
+    s.phase = 'room';
+    Bridge.setKeepScreenOn(true);
+  }
 
   function renderAvalon() {
     var s = avState;
+
+    if (s.phase === 'room') {
+      renderOfflineRoom({
+        title: '⚔️ 阿瓦隆 · 房间',
+        state: s,
+        summary: s.count + '人局 · 自动分发梅林/派西维尔/红方视野',
+        buildCard: function (pl) {
+          return {
+            extraClass: pl.camp === 'evil' ? 'is-red' : '',
+            openHtml:
+              '<div class="giant-av">' + pl.icon + '</div>' +
+              '<div class="giant-word">' + esc(pl.name) + '</div>' +
+              '<div class="pill">' + (pl.camp === 'good' ? '🛡️ 蓝方好人' : '🗡️ 红方坏人') + '</div>' +
+              '<div class="sub" style="color:#111111;font-weight:900;">👁️ ' + esc(pl.vis) + '</div>'
+          };
+        },
+        helperLabel: '⚔️ 打开 5 轮任务发车计分板',
+        onHelper: function () { s.phase = 'team'; renderAvalon(); },
+        onReroll: function () {
+          createAvRoom(s);
+          toast('已换新房间码：' + s.roomFormatted);
+          renderAvalon();
+        },
+        rerender: renderAvalon
+      });
+      return;
+    }
+
     if (s.phase === 'setup') {
       Bridge.setKeepScreenOn(false);
       enterGameView(
         renderTopBar('⚔️ 阿瓦隆 · Avalon') +
+        renderModeSwitch('av', s.mode) +
+        (s.mode === 'room' ? renderJoinBox('av', 6, '输入房主屏幕上的 6 位数字房间码，自选座位直接在自己手机看身份与夜晚视野（无需联网）') : '') +
         '<div class="card">' +
-          '<div class="lbl">全员不淘汰 · 自动分发夜晚视野</div>' +
+          '<div class="lbl">' + (s.mode === 'room' ? '👑 我是房主 · 选择人数' : '全员不淘汰 · 自动分发夜晚视野') + '</div>' +
           '<div class="sub mt-8 mb-8">无需闭眼竖大拇指！看牌自动显示梅林/派西维尔/红方视野，5 轮秘密暗投任务。</div>' +
           '<div class="chips-wrap">' +
             [5, 6, 7, 8].map(function (n) {
@@ -898,12 +1286,33 @@
             }).join('') +
           '</div>' +
         '</div>' +
-        '<button type="button" class="btn-main" id="av-go">⚔️ 发牌并分发视野（' + s.count + '人）</button>'
+        (s.mode === 'room'
+          ? '<button type="button" class="btn-main" id="av-create-room">🔢 创建房间号</button>'
+          : '<button type="button" class="btn-main" id="av-go">⚔️ 发牌并分发视野（' + s.count + '人）</button>'
+        )
       );
       bindHomeBtn();
+      onClick('av-m-local', function () { s.mode = 'local'; renderAvalon(); });
+      onClick('av-m-room', function () { s.mode = 'room'; renderAvalon(); });
       onAll(gameEl(), '[data-an]', function (b) { s.count = Number(b.getAttribute('data-an')); renderAvalon(); });
+      onClick('av-create-room', function () { vib('medium'); createAvRoom(s); renderAvalon(); });
+      onClick('av-join-btn', function () {
+        if (!RoomCodec) return;
+        var inp = document.getElementById('av-join-inp');
+        var res = RoomCodec.decodeAvalon(inp ? inp.value : '', avPresets, avRolesMap);
+        if (!res.ok) { toast(res.error); return; }
+        vib('medium');
+        s.roomCode = res.code; s.roomFormatted = res.formatted; s.roomIsHost = false;
+        s.count = res.count; s.players = res.players; s.quests = res.quests;
+        s.qIdx = 0; s.goodW = 0; s.evilW = 0; s.team = [];
+        s.mySeat = 0; s.seatLocked = false; s.cardOpen = false;
+        s.phase = 'room';
+        Bridge.setKeepScreenOn(true);
+        renderAvalon();
+      });
       onClick('av-go', function () {
         vib('medium');
+        s.roomCode = '';
         var pre = avPresets[s.count];
         var raw = shuffle(pre.roles).map(function (rid, i) {
           return {
@@ -965,7 +1374,7 @@
     if (s.phase === 'team') {
       var need = s.quests[s.qIdx].sz;
       enterGameView(
-        renderTopBar('第 ' + (s.qIdx + 1) + '/5 轮 · 蓝 ' + s.goodW + ':' + s.evilW + ' 红') +
+        renderTopBar('第 ' + (s.qIdx + 1) + '/5 轮 · 蓝 ' + s.goodW + ':' + s.evilW + ' 红', s.roomCode ? '<button type="button" class="mini-btn" id="av-back-room">🔢 房间</button>' : '') +
         '<div class="card">' +
           '<div class="lbl">选出 ' + need + ' 名队员出征任务（已选 ' + s.team.length + '/' + need + '）</div>' +
           '<div class="pgrid mt-10">' +
@@ -978,6 +1387,7 @@
         '<button type="button" class="btn-main" id="av-launch" ' + (s.team.length !== need ? 'disabled' : '') + '>🚀 发车！传手机暗投任务</button>'
       );
       bindHomeBtn();
+      onClick('av-back-room', function () { s.phase = 'room'; renderAvalon(); });
       onAll(gameEl(), '[data-ts]', function (b) {
         var seat = Number(b.getAttribute('data-ts'));
         if (s.team.includes(seat)) s.team = s.team.filter(function (x) { return x !== seat; });
