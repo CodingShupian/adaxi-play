@@ -84,7 +84,7 @@ function createDeductionGames(ui, data, codec, cloudRoom, analytics) {
     // 玩家昵称卡
     ui.drawBox(x, y, w, 54, { r: 16, fill: P.softYellow, strokeWidth: 2.2, shadowX: 2, shadowY: 3 });
     ui.drawText(`${profile.avatar} 我的昵称：${profile.name}`, x + 14, y + 27, { size: 14, weight: 900, baseline: 'middle', maxW: w - 108 });
-    ui.drawBtn(x + w - 86, y + 11, 74, 32, '✏️ 改名', 'sec', () => {
+    ui.drawBtn(x + w - 86, y + 11, 74, 32, '📝 改名', 'sec', () => {
       ui.vib('light');
       editMyNickname();
     }, { size: 12, r: 10, shadowX: 1, shadowY: 2 });
@@ -220,7 +220,7 @@ function createDeductionGames(ui, data, codec, cloudRoom, analytics) {
 
     // 底部次操作：修改昵称 / 退出房间
     const halfW = (w - 10) / 2;
-    ui.drawBtn(x, y, halfW, 44, '✏️ 修改我的昵称', 'sec', () => {
+    ui.drawBtn(x, y, halfW, 44, '📝 修改我的昵称', 'sec', () => {
       ui.vib('light');
       editMyNickname((prof) => {
         if (opts.onUpdateProfile) opts.onUpdateProfile(prof);

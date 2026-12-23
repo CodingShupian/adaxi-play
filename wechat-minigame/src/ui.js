@@ -145,9 +145,13 @@ function createUI(canvas) {
     }
   }
 
+  function cleanCanvasText(text) {
+    return String(text == null ? '' : text).replace(/\uFE0F/g, '');
+  }
+
   function wrapLines(text, maxW, fnt) {
     ctx.font = fnt;
-    const paragraphs = String(text == null ? '' : text).split('\n');
+    const paragraphs = cleanCanvasText(text).split('\n');
     const lines = [];
     paragraphs.forEach((p) => {
       if (!p) {
@@ -176,12 +180,13 @@ function createUI(canvas) {
     ctx.fillStyle = o.color || PALETTE.ink;
     ctx.textAlign = o.align || 'left';
     ctx.textBaseline = o.baseline || 'top';
-    let s = String(text == null ? '' : text);
+    let s = cleanCanvasText(text);
+    const orig = s;
     if (o.maxW && !o.wrap) {
       while (s.length > 1 && ctx.measureText(s).width > o.maxW) {
         s = s.slice(0, -1);
       }
-      if (s.length < String(text).length) s = s.slice(0, -1) + '…';
+      if (s.length < orig.length) s = s.slice(0, -1) + '…';
       ctx.fillText(s, x, y);
       return (o.size || 14) * 1.3;
     }

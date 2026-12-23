@@ -123,7 +123,7 @@ async function callRoomAction(action, payload) {
 
 function createRoomSync(roomId, handlers) {
   const opts = handlers || {};
-  const pollMs = opts.pollMs || 2500;
+  const pollMs = opts.pollMs || 2000;
   let stopped = false;
   let watcher = null;
   let timer = null;
