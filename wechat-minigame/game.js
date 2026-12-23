@@ -251,6 +251,11 @@ function boot() {
   render();
   requestAnimationFrame(loop);
 
+  // 首屏渲染完毕后静默预热微信云开发，消除首次创建房间冷启动超时
+  setTimeout(() => {
+    if (cloudRoom && cloudRoom.warmupCloud) cloudRoom.warmupCloud();
+  }, 80);
+
   return { ui, games, openGame, backHome, render, getCurrentView: () => currentView };
 }
 

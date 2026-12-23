@@ -63,6 +63,18 @@ function formatCloudError(err) {
   return msg;
 }
 
+function isRetryableTimeout(err) {
+  const msg = String((err && (err.errMsg || err.message)) || err || '').toLowerCase();
+  return (
+    msg.indexOf('timeout') >= 0 ||
+    msg.indexOf('time_limit_exceeded') >= 0 ||
+    msg.indexOf('超时') >= 0 ||
+    msg.indexOf('-504002') >= 0 ||
+    msg.indexOf('-504003') >= 0 ||
+    msg.indexOf('etimedout') >= 0
+  );
+}
+
 async function ensureCloud() {
   if (cloudInstance) return cloudInstance;
   if (cloudInitPromise) return cloudInitPromise;
@@ -77,7 +89,13 @@ async function ensureCloud() {
         resourceAppid: cfg.resourceAppid,
         resourceEnv: cfg.resourceEnv,
       });
-      await c.init();
+      try {
+        await c.init();
+      } catch (firstErr) {
+        if (!isRetryableTimeout(firstErr)) throw firstErr;
+        await new Promise((r) => setTimeout(r, 250));
+        await c.init();
+      }
       cloudInstance = c;
       return c;
     }
@@ -94,16 +112,16 @@ async function ensureCloud() {
 }
 
 async function callRoomAction(action, payload) {
-  const c = await ensureCloud();
-  const cfg = localConfig || {};
-  const opts = {
-    name: 'roomAction',
-    data: Object.assign({ action }, payload || {}),
-  };
-  if (cfg.mode !== 'shared' && cfg.cloudEnvId) {
-    opts.config = { env: cfg.cloudEnvId };
-  }
-  try {
+  const invokeOnce = async () => {
+    const c = await ensureCloud();
+    const cfg = localConfig || {};
+    const opts = {
+      name: 'roomAction',
+      data: Object.assign({ action }, payload || {}),
+    };
+    if (cfg.mode !== 'shared' && cfg.cloudEnvId) {
+      opts.config = { env: cfg.cloudEnvId };
+    }
     const res = await c.callFunction(opts);
     const result = res && res.result ? res.result : null;
     if (!result) throw new Error('云函数无返回结果');
@@ -115,10 +133,36 @@ async function callRoomAction(action, payload) {
       throw err;
     }
     return result;
+  };
+
+  try {
+    return await invokeOnce();
   } catch (err) {
     if (err && err.code) throw err;
+    // 云函数首次冷启动超时自动静默重试一次，避免用户第一次点击报超时
+    if (isRetryableTimeout(err)) {
+      try {
+        await new Promise((r) => setTimeout(r, 250));
+        return await invokeOnce();
+      } catch (retryErr) {
+        if (retryErr && retryErr.code) throw retryErr;
+        throw new Error(formatCloudError(retryErr));
+      }
+    }
     throw new Error(formatCloudError(err));
   }
+}
+
+let warmedUp = false;
+function warmupCloud() {
+  if (warmedUp) return;
+  warmedUp = true;
+  // 静默预热 cloudbase_auth 与 roomAction 容器，消除首次建房冷启动等待
+  ensureCloud()
+    .then(() => callRoomAction('whoami', {}))
+    .catch(() => {
+      warmedUp = false;
+    });
 }
 
 function createRoomSync(roomId, handlers) {
@@ -210,6 +254,7 @@ module.exports = {
   getPlayerProfile,
   savePlayerProfile,
   ensureCloud,
+  warmupCloud,
   callRoomAction,
   createRoomSync,
 };
