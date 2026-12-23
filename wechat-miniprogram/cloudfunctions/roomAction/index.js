@@ -427,7 +427,8 @@ async function settleVotingRound(db, room, secret) {
 
 exports.main = async (event) => {
   try {
-    const { OPENID } = cloud.getWXContext();
+    const wxContext = cloud.getWXContext() || {};
+    const OPENID = wxContext.FROM_OPENID || wxContext.OPENID;
     if (!OPENID) {
       return { ok: false, error: '无法获取微信用户身份（OPENID）' };
     }

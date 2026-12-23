@@ -10,6 +10,7 @@
 const { createUI, PALETTE } = require('./src/ui');
 const data = require('./src/data');
 const codec = require('./src/room-codec');
+const cloudRoom = require('./src/cloud-room');
 const analytics = require('./src/analytics');
 const { createDeductionGames } = require('./src/games-deduction');
 const { createIcebreakerGames } = require('./src/games-icebreaker');
@@ -22,8 +23,8 @@ const HOME_CARDS = [
     fill: PALETTE.orange,
     pill: '🔥 聚会王牌 · 18类450词',
     title: '谁是卧底',
-    desc: '单屏传玩 / 离线房间码 · 词库管理',
-    tags: ['3–16人', '单屏/房间码'],
+    desc: '单屏传玩 / 线上联机房间 · 词库管理',
+    tags: ['3–16人', '单屏/联机'],
     textDark: true,
   },
   { id: 'spyfall', fill: PALETTE.blue, pill: '推理', title: '间谍危机', desc: '30地点·互问抓间谍', tags: ['3–12人'] },
@@ -55,7 +56,7 @@ function boot() {
 
   const games = Object.assign(
     {},
-    createDeductionGames(ui, data, codec, analytics),
+    createDeductionGames(ui, data, codec, cloudRoom, analytics),
     createIcebreakerGames(ui, data, analytics),
     createToolkitGames(ui, data, analytics)
   );
