@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>阿达西一起玩 · 聚会游戏大厅</title>
+  <style>
+    /* 首屏关键样式（Chrome 61 基线，确保 JS 执行前 12 张游戏卡片即刻稳定呈现） */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html {
+      height: 100%;
+      touch-action: manipulation;
+      background-color: #fff9ee;
+    }
+    body {
+      min-height: 100%;
+      background-color: #fff9ee;
+      background-image: radial-gradient(rgba(17, 17, 17, 0.085) 1.2px, transparent 1.2px);
+      background-size: 14px 14px;
+      color: #111111;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      overflow-x: hidden;
+    }
+    button, input { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; padding: 0; }
+    [hidden] { display: none !important; }
+    .shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 13px 24px;
+      padding-top: calc(12px + var(--xhs-top-offset, var(--safe-area-inset-top, env(safe-area-inset-top, 0px))));
+      padding-bottom: calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    }
+    .b-bento {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-gap: 11px;
+      gap: 11px;
+    }
+    .b-card {
+      width: 100%;
+      min-width: 0;
+      text-align: left;
+      border-radius: 18px;
+      border: 2.5px solid #111111;
+      box-shadow: 3px 4px 0 #111111;
+      padding: 13px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #111111;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .b-card > * + * { margin-top: 6px; }
+    .b-span-2 {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+    }
+    .b-span-2 > * + * { margin-top: 0; margin-left: 10px; }
+    .b-bg-orange { background: #ff6a1a; }
+    .b-bg-blue { background: #3fa9f5; }
+    .b-bg-purple { background: #a77bff; }
+    .b-bg-green { background: #00d084; }
+    .b-bg-yellow { background: #f7e018; }
+    .b-bg-pink { background: #ff5492; }
+    .b-bg-cyan { background: #4fe3f5; }
+    .b-bg-amber { background: #ff9f1c; }
+    .b-bg-lime { background: #b8f24d; }
+    .b-bg-coral { background: #ff7a59; }
+    .b-bg-violet { background: #c084fc; }
+    .b-bg-sky { background: #56c2ff; }
+    .b-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #111111;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .bw-left { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .bw-left > * + * { margin-top: 5px; }
+    .b-name { font-size: 17px; font-weight: 900; color: #111111; line-height: 1.2; }
+    .b-name-lg { font-size: 21px; }
+    .b-sub { font-size: 11.5px; font-weight: 700; color: rgba(17, 17, 17, 0.82); line-height: 1.35; }
+    .bw-pills { display: flex; flex-wrap: wrap; margin-top: 4px; }
+    .bw-pills > * + * { margin-left: 6px; }
+    .b-row-foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 4px; }
+    .b-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 2px solid #111111;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #111111;
+      line-height: 1.3;
+    }
+    .b-badge-y { background: #f7e018; }
+    .b-big-art { width: 74px; height: 74px; flex-shrink: 0; display: block; object-fit: contain; }
+    .b-mini-art { width: 52px; height: 52px; flex-shrink: 0; display: block; object-fit: contain; }
+    .boot-note {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #52525b;
+    }
+  </style>
+  <link rel="stylesheet" href="./assets/style.css" />
+</head>
+<body>
+  <main class="shell" id="shell">
+    <!-- 静态首屏：12 款朋友聚会游戏直接呈现，零等待、无标题栏、透明波普插画无白底 -->
+    <section id="home-view" aria-label="聚会游戏大厅">
+      <div class="b-bento" id="home-grid">
+        <button type="button" class="b-card b-span-2 b-bg-orange" data-game="undercover">
+          <div class="bw-left">
+            <span class="b-tag">🔥 聚会王牌 · 18类450词</span>
+            <div class="b-name b-name-lg">谁是卧底</div>
+            <div class="b-sub">平民 / 卧底 / 白板 · 防偷看翻牌与词库管理</div>
+            <div class="bw-pills">
+              <span class="b-badge">3–16人</span>
+              <span class="b-badge b-badge-y">单屏传玩</span>
+            </div>
+          </div>
+          <img class="b-big-art" src="./assets/icons/undercover.png" alt="谁是卧底" width="74" height="74" />
+        </button>
+
+        <button type="button" class="b-card b-bg-blue" data-game="spyfall">
+          <span class="b-tag">推理</span>
+          <div class="b-name">间谍危机</div>
+          <div class="b-sub">30地点·互问抓间谍</div>
+          <div class="b-row-foot">
+            <span class="b-badge">3–12人</span>
+            <img class="b-mini-art" src="./assets/icons/spyfall.png" alt="间谍危机" width="52" height="52" />
+          </div>
+        </button>
+
+        <button type="button" class="b-card b-bg-purple" data-game="werewolf">
+          <span class="b-tag">法官助手</span>
+          <div class="b-name">狼人杀</div>
+          <div class="b-sub">天黑闭眼分步引导</div>
+          <div class="b-row-foot">
+            <span class="b-badge">6–12人</span>
+            <img class="b-mini-art" src="./assets/icons/werewolf.png" alt="狼人杀" width="52" height="52" />
+          </div>
+        </button>
+
+        <button type="button" class="b-card b-span-2 b-bg-green" data-game="poker">
+          <div class="bw-left">
+            <span class="b-tag">🍺 酒桌必备 · 随机抽牌 / 洗牌</span>
+            <div class="b-name b-name-lg">聚会扑克牌</div>
+            <div class="b-sub">随机翻出一张牌 · 一键洗牌 · 附酒桌 A–K 规则</div>
+            <div class="bw-pills">
+              <span class="b-badge">54张含王</span>
+              <span class="b-badge b-badge-y">不放回/无限</span>
+            </div>
+          </div>
+          <img class="b-big-art" src="./assets/icons/poker.png" alt="聚会扑克牌" width="74" height="74" />
+        </button>
+
+        <button type="button" class="b-card b-bg-yellow" data-game="avalon">
+          <span class="b-tag">不淘汰</span>
+          <div class="b-name">阿瓦隆</div>
+          <div class="b-sub">自动分发夜晚视野</div>
+          <div class="b-row-foot">
+            <span class="b-badge">5–10人</span>
+            <img class="b-mini-art" src="./assets/icons/avalon.png" alt="阿瓦隆" width="52" height="52" />
+          </div>
+        </button>
+
+        <button type="button" class="b-card b-bg-pink" data-game="truth">
+          <span class="b-tag">160题</span>
+          <div class="b-name">真心话大冒险</div>
+          <div class="b-sub">4大场景防重复抽题</div>
+          <div class="b-row-foot">
+            <span class="b-badge">破冰</span>
+            <img class="b-mini-art" src="./assets/icons/truth.png" alt="真心话大冒险" width="52" height="52" />
+          </div>
+        </button>
+
+        <button type="button" class="b-card b-bg-cyan" data-game="charades">
+          <span class="b-tag">900词</span>
+          <div class="b-name">疯狂猜词</div>
+          <div class="b-sub">你比划我猜计时赛</div>
+          <div class="b-row-foot">
+            <span class="b-badge">爆笑</span>
+            <img class="b-mini-art" src="./assets/icons/charades.png" alt="疯狂猜词" width="52" height="52" />
+          </div>
+        </button>
+
+        <button type="button" class="b-card b-bg-amber" data-game="bomb">
+          <span class="b-tag">扫雷</span>
+          <div class="b-name">数字炸弹</div>
+          <div class="b-sub">缩圈踩雷随机受罚</div>
+          <div class="b-row-foot">
+            <span class="b-badge">秒开</span>
+            <img class="b-mini-art" src="./assets/icons/bomb.png" alt="数字炸弹" width="52" height="52" />
+          </div>
+        </button>
+
+        <button type="button" class="b-card b-bg-lime" data-game="dice">
+          <span class="b-tag">点按摇骰</span>
+          <div class="b-name">大话骰盅</div>
+          <div class="b-sub">摇骰+按住掀盅偷看</div>
+          <div class="b-row-foot">
+            <span class="b-badge">1–6骰</span>
+            <img class="b-mini-art" src="./assets/icons/dice.png" alt="大话骰盅" width="52" height="52" />
+          </div>
+        </button>
+
+        <button type="button" class="b-card b-bg-coral" data-game="taboo">
+          <span class="b-tag">Taboo</span>
+          <div class="b-name">禁忌词挑战</div>
+          <div class="b-sub">禁说4词·红蓝队PK</div>
+          <div class="b-row-foot">
+            <span class="b-badge">50组词</span>
+            <img class="b-mini-art" src="./assets/icons/taboo.png" alt="禁忌词挑战" width="52" height="52" />
+          </div>
+        </button>
+
+        <button type="button" class="b-card b-bg-violet" data-game="wheel">
+          <span class="b-tag">决策</span>
+          <div class="b-name">聚会大转盘</div>
+          <div class="b-sub">买单/惩罚自定义转</div>
+          <div class="b-row-foot">
+            <span class="b-badge">自定义</span>
+            <img class="b-mini-art" src="./assets/icons/wheel.png" alt="聚会大转盘" width="52" height="52" />
+          </div>
+        </button>
+
+        <button type="button" class="b-card b-bg-sky" data-game="finger">
+          <span class="b-tag">现场裁判</span>
+          <div class="b-name">按手指</div>
+          <div class="b-sub">多指同按3秒锁天选</div>
+          <div class="b-row-foot">
+            <span class="b-badge">多指</span>
+            <img class="b-mini-art" src="./assets/icons/finger.png" alt="按手指" width="52" height="52" />
+          </div>
+        </button>
+      </div>
+      <p id="boot-status" class="boot-note" role="status">正在准备游戏引擎，点击任意卡片即可开玩；如长时间无响应请退出重进。</p>
+    </section>
+
+    <!-- 子游戏视图容器 -->
+    <section id="game-view" class="game-view" hidden></section>
+  </main>
+
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script defer src="./assets/xhs-bridge.js"></script>
+  <script defer src="./assets/data-bundle.js"></script>
+  <script defer src="./assets/app.js"></script>
+</body>
+</html>
