@@ -1,0 +1,45 @@
+{
+  "description": "阿达西一起玩 — 12款朋友聚会休闲小游戏（同屏传玩 + 离线房间码）",
+  "packOptions": {
+    "ignore": [
+      {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": "README.md",
+        "type": "file"
+      },
+      {
+        "value": "project.config.example.json",
+        "type": "file"
+      }
+    ]
+  },
+  "compileType": "game",
+  "libVersion": "3.5.0",
+  "appid": "YOUR_WECHAT_MINIGAME_APPID",
+  "projectname": "阿达西一起玩小游戏",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": false,
+    "minified": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    },
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true
+  }
+}

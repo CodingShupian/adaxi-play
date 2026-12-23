@@ -11,6 +11,9 @@ node_modules/
 wechat-miniprogram/project.config.json
 wechat-miniprogram/project.private.config.json
 wechat-miniprogram/miniprogram/config.local.js
+wechat-minigame/project.config.json
+wechat-minigame/project.private.config.json
+wechat-minigame/config.local.js
 
 # Generated build artifacts & temp caches
 dist/
