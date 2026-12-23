@@ -78,8 +78,41 @@
     }
   }
 
-  /* 顶部安全区与胶囊按钮避让（9.49+ / 9.55+ capsule） */
+  /* 顶部安全区与悬浮按钮/胶囊精确避让（9.49+ 独立圆形按钮 back/me/share 与 9.55+ capsule） */
+  function isVisibleRect(rect) {
+    return Boolean(rect && Number(rect.width) > 0 && Number(rect.height) > 0);
+  }
+
+  function applyWindowInfoSnapshot(info) {
+    if (!info) return false;
+    var menuButtons = info.menuButtons || {};
+    var capsule = menuButtons.capsule;
+    var buttonRects = isVisibleRect(capsule)
+      ? [capsule]
+      : [menuButtons.back, menuButtons.me, menuButtons.share].filter(isVisibleRect);
+    var safeTop = (info.safeArea && Number(info.safeArea.top)) || 0;
+    var statusTop = Number(info.statusBarHeight) || 0;
+    var contentTop = buttonRects.reduce(function (top, rect) {
+      return Math.max(top, Number(rect.bottom) || 0);
+    }, Math.max(safeTop, statusTop));
+
+    /* 若容器尚未上报有效按钮矩形，则按安全区 + 46px 兜底，避免悬浮按钮压到卡片 */
+    if (buttonRects.length === 0 && contentTop > 0) {
+      contentTop += 46;
+    }
+    if (contentTop > 0) {
+      document.documentElement.style.setProperty('--xhs-top-offset', Math.round(contentTop + 10) + 'px');
+      document.documentElement.classList.add('has-xhs-top-offset');
+      return true;
+    }
+    return false;
+  }
+
   async function applyWindowAvoidance() {
+    var syncWin = global.xhs && global.xhs.launchOptions && global.xhs.launchOptions.miniToolEnv && global.xhs.launchOptions.miniToolEnv.windowInfo;
+    if (syncWin) {
+      applyWindowInfoSnapshot(syncWin);
+    }
     var mt = getMiniTool();
     var buildVer = await getBuildVersion();
     if (!mt || typeof mt.getWindowInfo !== 'function' || !isClientVersionAtLeast(buildVer, 9490)) {
@@ -87,20 +120,9 @@
     }
     try {
       var info = await mt.getWindowInfo();
-      if (!info) return;
-      var topOffset = 0;
-      if (info.menuButtons && info.menuButtons.capsule && info.menuButtons.capsule.bottom) {
-        topOffset = Math.max(topOffset, Number(info.menuButtons.capsule.bottom) || 0);
-      } else if (info.safeArea && info.safeArea.top) {
-        topOffset = Math.max(topOffset, Number(info.safeArea.top) || 0);
-      } else if (info.statusBarHeight) {
-        topOffset = Math.max(topOffset, Number(info.statusBarHeight) || 0);
-      }
-      if (topOffset > 0) {
-        document.documentElement.style.setProperty('--xhs-top-offset', Math.round(topOffset) + 'px');
-      }
+      applyWindowInfoSnapshot(info);
     } catch (err) {
-      // 回退至 CSS 安全区变量
+      // 回退至 CSS 安全区 + 顶部按钮安全留白
     }
   }
 
@@ -115,8 +137,11 @@
     updateHeight();
     if (global.visualViewport && typeof global.visualViewport.addEventListener === 'function') {
       global.visualViewport.addEventListener('resize', updateHeight);
-    } else {
+    } else if (typeof global.addEventListener === 'function') {
       global.addEventListener('resize', updateHeight);
+    }
+    if (typeof global.addEventListener === 'function') {
+      global.addEventListener('resize', function () { applyWindowAvoidance(); });
     }
   }
 
