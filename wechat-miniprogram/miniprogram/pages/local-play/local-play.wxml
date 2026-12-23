@@ -1,0 +1,231 @@
+<view class="page" wx:if="{{!isWhiteGuess}}">
+  <!-- 状态概览 -->
+  <view class="stat-row">
+    <view class="role-pill role-pill--blank">第 {{round}} 轮</view>
+    <view class="stat-pill">👥 存活 <text class="stat-pill-strong">{{aliveTotal}}/{{totalPlayers}}</text></view>
+    <view class="stat-pill">🕵️ 尚存卧底/白板 <text class="stat-pill-strong">{{badAlive}}</text></view>
+    <view class="stat-pill">{{categoryIcon}} <text class="stat-pill-strong">{{categoryName}}</text></view>
+  </view>
+
+  <!-- 发言顺序与倒计时助手 -->
+  <view class="speaker-card">
+    <view class="speaker-top">
+      <view>
+        <view class="speaker-label">🎙️ 本轮发言（{{directionLabel}}）</view>
+        <view class="speaker-now" wx:if="{{currentSpeaker}}">
+          {{currentSpeaker.avatar}} {{currentSpeaker.name}}
+        </view>
+      </view>
+
+      <view class="timer-col" wx:if="{{defaultSpeakSec > 0}}">
+        <view class="timer-num {{timerLeft <= 10 && timerLeft > 0 ? 'is-urgent' : ''}}">{{timerText}}</view>
+        <view class="timer-btns">
+          <button class="btn btn-secondary btn-sm" bindtap="onToggleTimer">
+            {{timerRunning ? '⏸ 暂停' : timerLeft <= 0 ? '↻ 重置' : '▶ 开始'}}
+          </button>
+          <button class="btn btn-ghost" bindtap="onNextSpeaker">下一位</button>
+        </view>
+      </view>
+      <button class="btn btn-secondary btn-sm" wx:else bindtap="onNextSpeaker">👉 下一位发言</button>
+    </view>
+
+    <scroll-view scroll-x class="order-scroll" enable-flex>
+      <view
+        wx:for="{{speakingOrder}}"
+        wx:key="id"
+        class="order-chip {{index === speakerCursor ? 'is-active' : ''}}"
+        data-idx="{{index}}"
+        bindtap="onSelectSpeaker"
+      >
+        {{index + 1}}. {{item.name}}
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 平票 PK 提示 -->
+  <view class="pk-banner" wx:if="{{isPk}}">
+    <text>⚔️ 平票 PK 中：高亮玩家加时发言后再次投票</text>
+    <button class="btn btn-ghost" bindtap="onClearPk">取消 PK</button>
+  </view>
+
+  <!-- 投票方式切换 -->
+  <view class="panel" style="padding:22rpx 24rpx;">
+    <view class="panel-head" style="margin-bottom:14rpx;">
+      <text class="panel-title">🗳️ 淘汰投票方式</text>
+      <button class="btn btn-ghost" wx:if="{{voteMode === 'quick'}}" bindtap="onOpenManualPk">⚖️ 标记平票 PK</button>
+      <button class="btn btn-ghost" wx:else bindtap="onResetVotes">清空票数</button>
+    </view>
+    <view class="segmented">
+      <view class="segmented-item {{voteMode === 'quick' ? 'is-active' : ''}}" data-mode="quick" bindtap="onSwitchVoteMode">
+        👆 快捷指认淘汰
+      </view>
+      <view class="segmented-item {{voteMode === 'tally' ? 'is-active' : ''}}" data-mode="tally" bindtap="onSwitchVoteMode">
+        🧮 手机计票统计
+      </view>
+    </view>
+  </view>
+
+  <!-- 玩家状态网格 -->
+  <view class="players-grid">
+    <view
+      wx:for="{{playerCards}}"
+      wx:key="id"
+      class="player-card {{!item.alive ? 'is-out' : ''}} {{item.isPk ? 'is-pk' : ''}} {{item.dimmed ? 'is-dimmed' : ''}} {{voteMode === 'tally' && item.votes > 0 ? 'is-selected' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onTapPlayer"
+    >
+      <view class="p-head">
+        <view class="p-avatar">{{item.avatar}}</view>
+        <view class="p-meta">
+          <view class="p-seat">{{item.seat}}号位</view>
+          <view class="p-name">{{item.name}}</view>
+        </view>
+        <view
+          class="peek-mini"
+          wx:if="{{item.alive && voteMode === 'tally'}}"
+          data-id="{{item.id}}"
+          catchtap="onOpenPeekById"
+        >👁️</view>
+      </view>
+
+      <view class="p-foot">
+        <block wx:if="{{!item.alive}}">
+          <text class="role-pill role-pill--{{item.role}}" wx:if="{{revealRoleOnEliminate}}" style="padding:4rpx 14rpx;font-size:20rpx;">
+            {{item.roleIcon}} {{item.roleLabel}}
+          </text>
+          <text wx:else>身份保密</text>
+          <text>第{{item.eliminatedRound}}轮出局</text>
+        </block>
+        <block wx:elif="{{item.isPk}}">
+          <text style="color:#fde68a;font-weight:700;">⚔️ PK 候选</text>
+          <text>存活</text>
+        </block>
+        <block wx:else>
+          <text style="color:#6ee7b7;font-weight:600;">● 存活</text>
+          <text>{{voteMode === 'quick' ? '点卡片操作' : '点右侧重看'}}</text>
+        </block>
+      </view>
+
+      <view class="vote-bar" wx:if="{{voteMode === 'tally' && item.alive && !item.dimmed}}" catchtap="noop">
+        <view class="v-btn {{item.votes <= 0 ? 'is-disabled' : ''}}" data-id="{{item.id}}" data-delta="-1" bindtap="onChangeVote">−</view>
+        <text class="v-num">{{item.votes}} 票</text>
+        <view class="v-btn" data-id="{{item.id}}" data-delta="1" bindtap="onChangeVote">+</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="footer-bar" wx:if="{{voteMode === 'tally'}}">
+    <button class="btn btn-secondary" bindtap="onOpenMenu">⋯</button>
+    <button
+      class="btn btn-primary flex-1 {{totalVotes <= 0 ? 'btn-disabled' : ''}}"
+      bindtap="onSubmitTally"
+    >
+      ⚖️ 结算投票（共 {{totalVotes}} 票）
+    </button>
+  </view>
+  <view class="footer-bar" wx:else>
+    <button class="btn btn-secondary" bindtap="onOpenMenu">⋯ 菜单</button>
+    <button class="btn btn-primary flex-1" bindtap="onRevealAbortPrompt">🔓 提前揭晓全员身份</button>
+  </view>
+
+  <!-- 安全长按重看词弹窗 -->
+  <view class="modal-mask" wx:if="{{peekPlayer}}" bindtap="onClosePeek">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">🔒 安全重看：{{peekPlayer.name}}</view>
+      <view class="modal-desc">请确保当前手机在 {{peekPlayer.name}} 手中，且周围无人偷看屏幕。</view>
+      <view
+        class="hold-box {{holdingPeek ? 'is-holding' : ''}}"
+        bindtouchstart="onHoldPeekStart"
+        bindtouchend="onHoldPeekEnd"
+        bindtouchcancel="onHoldPeekEnd"
+      >
+        <view wx:if="{{peekShowRole}}" style="margin-bottom:14rpx;">
+          <text class="role-pill role-pill--{{peekPlayer.role}}">{{peekRoleIcon}} {{peekRoleLabel}}</text>
+        </view>
+        <view class="hold-word">{{peekWord}}</view>
+        <view class="hold-sub">{{categoryIcon}} 分类：{{categoryName}}</view>
+      </view>
+      <button
+        class="btn btn-primary"
+        bindtouchstart="onHoldPeekStart"
+        bindtouchend="onHoldPeekEnd"
+        bindtouchcancel="onHoldPeekEnd"
+      >
+        👇 按住查看词语（松手立刻隐藏）
+      </button>
+      <button class="btn btn-ghost" bindtap="onClosePeek">看好了，关闭</button>
+    </view>
+  </view>
+
+  <!-- 手动选择平票 PK 弹窗 -->
+  <view class="modal-mask" wx:if="{{showPkModal}}" bindtap="onClosePkModal">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">⚖️ 选择平票 PK 玩家</view>
+      <view class="modal-desc">勾选得票相同的玩家（至少 2 人），进入加时 PK。</view>
+      <scroll-view scroll-y style="max-height:46vh;">
+        <view class="pk-pick-grid">
+          <view
+            wx:for="{{pkPickList}}"
+            wx:key="id"
+            class="pk-pick-item {{item.checked ? 'is-checked' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onTogglePkPick"
+          >
+            <text>{{item.avatar}} {{item.seat}}号 · {{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="btn btn-secondary flex-1" bindtap="onClosePkModal">取消</button>
+        <button class="btn btn-primary flex-1" bindtap="onConfirmPkPick">开始 PK</button>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 白板绝地猜词翻盘专属界面 -->
+<view class="page page--compact" wx:else>
+  <view class="white-hero">
+    <view class="white-emoji">🃏</view>
+    <view class="white-title">{{whiteGuessName}} 是白板！</view>
+    <view class="white-desc">
+      白板出局前拥有 1 次猜平民词的机会！请大声说出猜想的平民词，由大家核对判定。
+    </view>
+  </view>
+
+  <view class="panel" style="display:flex;flex-direction:column;gap:20rpx;">
+    <view class="panel-title">记录白板猜测的词语（选填）</view>
+    <input
+      class="field-input"
+      maxlength="20"
+      value="{{whiteGuessInput}}"
+      bindinput="onWhiteGuessInput"
+      placeholder="例如：珍珠奶茶（也可直接口头说出）"
+    />
+    <view
+      class="hold-box {{holdingJudge ? 'is-holding' : ''}}"
+      bindtouchstart="onHoldJudgeStart"
+      bindtouchend="onHoldJudgeEnd"
+      bindtouchcancel="onHoldJudgeEnd"
+    >
+      <view class="hold-sub" style="margin-bottom:12rpx;">主持人按住核对平民词（松手立即隐藏）</view>
+      <view class="hold-word">{{civilianWord}}</view>
+    </view>
+    <button
+      class="btn btn-secondary"
+      bindtouchstart="onHoldJudgeStart"
+      bindtouchend="onHoldJudgeEnd"
+      bindtouchcancel="onHoldJudgeEnd"
+    >
+      👇 按住核对「平民词」
+    </button>
+  </view>
+
+  <button class="btn btn-success" data-right="1" bindtap="onResolveWhiteGuess">
+    🎉 猜对了！白板直接翻盘获胜
+  </button>
+  <button class="btn btn-danger" data-right="0" bindtap="onResolveWhiteGuess">
+    ❌ 猜错了，白板出局并继续游戏
+  </button>
+</view>

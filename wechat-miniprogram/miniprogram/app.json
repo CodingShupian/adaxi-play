@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/local-setup/local-setup",
+    "pages/local-reveal/local-reveal",
+    "pages/local-play/local-play",
+    "pages/local-result/local-result",
+    "pages/wordbank/wordbank",
+    "pages/online-room/online-room"
+  ],
+  "subpackages": [
+    {
+      "root": "subpackages/deduction",
+      "name": "deduction",
+      "pages": [
+        "spyfall/spyfall",
+        "werewolf/werewolf",
+        "avalon/avalon",
+        "online-deduction/online-deduction"
+      ]
+    },
+    {
+      "root": "subpackages/icebreaker",
+      "name": "icebreaker",
+      "pages": [
+        "charades/charades",
+        "truth-dare/truth-dare",
+        "number-bomb/number-bomb",
+        "taboo/taboo"
+      ]
+    },
+    {
+      "root": "subpackages/toolkit",
+      "name": "toolkit",
+      "pages": [
+        "dice/dice",
+        "wheel/wheel",
+        "finger-roulette/finger-roulette",
+        "poker/poker"
+      ]
+    }
+  ],
+  "window": {
+    "backgroundColor": "#FFF9EE",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#FFF9EE",
+    "navigationBarTitleText": "阿达西一起玩",
+    "navigationBarTextStyle": "black"
+  },
+  "style": "v2",
+  "resizable": true,
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

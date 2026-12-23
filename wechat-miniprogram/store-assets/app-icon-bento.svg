@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <!-- 奶油柠檬黄实底 -->
+  <rect width="1024" height="1024" fill="#F7E018"/>
+  <!-- 居中粗描边四宫格潮玩便当盒徽章 -->
+  <g transform="translate(162, 162)">
+    <!-- 硬阴影 -->
+    <rect x="22" y="26" width="700" height="700" rx="136" fill="#111111"/>
+    <rect x="0" y="0" width="700" height="700" rx="136" fill="#FFF9EE" stroke="#111111" stroke-width="26"/>
+
+    <!-- 左上：活力橘（放大镜/卧底） -->
+    <rect x="48" y="48" width="286" height="286" rx="64" fill="#FF6A1A" stroke="#111111" stroke-width="22"/>
+    <circle cx="178" cy="178" r="62" fill="#FFFDF5" stroke="#111111" stroke-width="20"/>
+    <path d="M224 224 L274 274" stroke="#111111" stroke-width="28" stroke-linecap="round"/>
+    <circle cx="160" cy="172" r="11" fill="#111111"/>
+    <circle cx="196" cy="172" r="11" fill="#111111"/>
+    <path d="M160 198 C170 212 186 212 196 198" stroke="#111111" stroke-width="12" stroke-linecap="round"/>
+
+    <!-- 右上：电光蓝（3D 骰子） -->
+    <rect x="366" y="48" width="286" height="286" rx="64" fill="#3FA9F5" stroke="#111111" stroke-width="22"/>
+    <rect x="434" y="116" width="150" height="150" rx="32" fill="#FFFDF5" stroke="#111111" stroke-width="20"/>
+    <circle cx="478" cy="160" r="15" fill="#111111"/>
+    <circle cx="540" cy="160" r="15" fill="#111111"/>
+    <circle cx="509" cy="191" r="17" fill="#FF2E5B"/>
+    <circle cx="478" cy="222" r="15" fill="#111111"/>
+    <circle cx="540" cy="222" r="15" fill="#111111"/>
+
+    <!-- 左下：霓虹薄荷（扑克牌） -->
+    <rect x="48" y="366" width="286" height="286" rx="64" fill="#00D084" stroke="#111111" stroke-width="22"/>
+    <rect x="128" y="420" width="126" height="176" rx="24" transform="rotate(-8 191 508)" fill="#FFFDF5" stroke="#111111" stroke-width="20"/>
+    <path d="M191 548 C191 548 148 520 148 492 C148 475 162 465 176 465 C185 465 190 471 191 476 C192 471 197 465 206 465 C220 465 234 475 234 492 C234 520 191 548 191 548 Z" fill="#FF2E5B" stroke="#111111" stroke-width="14" stroke-linejoin="round"/>
+
+    <!-- 右下：草莓粉（派对大转盘/闪电心） -->
+    <rect x="366" y="366" width="286" height="286" rx="64" fill="#FF5492" stroke="#111111" stroke-width="22"/>
+    <polygon points="509,422 534,478 595,486 550,528 562,588 509,558 456,588 468,528 423,486 484,478" fill="#F7E018" stroke="#111111" stroke-width="18" stroke-linejoin="round"/>
+  </g>
+</svg>

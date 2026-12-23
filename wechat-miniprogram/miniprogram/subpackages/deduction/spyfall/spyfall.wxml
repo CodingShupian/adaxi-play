@@ -1,0 +1,286 @@
+<view class="page {{phase === 'setup' && playMode === 'online' ? 'page--compact' : ''}}">
+  <!-- ===== 1. 开局设置（线下单屏 vs 线上联机） ===== -->
+  <block wx:if="{{phase === 'setup'}}">
+    <view class="mode-switch">
+      <view
+        class="mode-tab {{playMode === 'local' ? 'is-active' : ''}}"
+        data-mode="local"
+        bindtap="onSwitchPlayMode"
+      >
+        <text class="mode-tab-title">📱 线下单屏玩</text>
+        <text class="mode-tab-sub">一部手机轮流看地点与职业</text>
+      </view>
+      <view
+        class="mode-tab {{playMode === 'online' ? 'is-active' : ''}}"
+        data-mode="online"
+        bindtap="onSwitchPlayMode"
+      >
+        <text class="mode-tab-title">🌐 线上联机玩</text>
+        <text class="mode-tab-sub">建房输入房间号各看各牌</text>
+      </view>
+    </view>
+
+    <block wx:if="{{playMode === 'local'}}">
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🗺️ 间谍危机（Spyfall）</text>
+        <text class="panel-hint">{{locationCount}} 大秘密地点</text>
+      </view>
+      <view class="panel-hint">
+        除间谍外，所有玩家拿到「同一个秘密地点 + 各自专属职业」。大家轮流向彼此提一个问题：平民要找出谁是间谍，间谍要在不被识破前反推出秘密地点！
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="setting-row">
+        <view>
+          <view class="s-title">玩家人数</view>
+          <view class="s-sub">建议 4 – 10 人（支持 3 – 12 人）</view>
+        </view>
+        <view class="stepper">
+          <view class="step-btn" data-field="playerCount" data-delta="-1" bindtap="onStep">−</view>
+          <text class="step-val">{{playerCount}}</text>
+          <view class="step-btn" data-field="playerCount" data-delta="1" bindtap="onStep">+</view>
+        </view>
+      </view>
+
+      <view class="setting-row" style="margin-top:16rpx;">
+        <view>
+          <view class="s-title">间谍人数</view>
+          <view class="s-sub">7 人以上可设为 2 名间谍</view>
+        </view>
+        <view class="stepper">
+          <view class="step-btn" data-field="spyCount" data-delta="-1" bindtap="onStep">−</view>
+          <text class="step-val">{{spyCount}}</text>
+          <view class="step-btn" data-field="spyCount" data-delta="1" bindtap="onStep">+</view>
+        </view>
+      </view>
+
+      <view style="margin-top:22rpx;">
+        <view class="s-title" style="margin-bottom:12rpx;">推理倒计时</view>
+        <view class="segmented">
+          <view
+            wx:for="{{timeOptions}}"
+            wx:key="value"
+            class="segmented-item {{minutes === item.value ? 'is-active' : ''}}"
+            data-min="{{item.value}}"
+            bindtap="onPickMinutes"
+          >
+            {{item.label}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-primary flex-1" bindtap="onStartGame">🗺️ 发牌开始（{{playerCount}}人局）</button>
+    </view>
+    </block>
+
+    <block wx:else>
+      <view class="panel">
+        <view class="panel-head" style="margin-bottom:14rpx;">
+          <text class="panel-title">🎭 设置参加游戏的名称</text>
+          <text class="online-badge">进房显示</text>
+        </view>
+        <view class="online-name-row">
+          <view class="online-av-badge">{{profileAvatar}}</view>
+          <input
+            class="field-input flex-1"
+            maxlength="12"
+            value="{{profileName}}"
+            bindinput="onProfileNameInput"
+            placeholder="输入你的游戏昵称"
+          />
+        </view>
+        <view class="av-strip">
+          <view
+            wx:for="{{avatars}}"
+            wx:key="*this"
+            class="av-chip {{profileAvatar === item ? 'is-active' : ''}}"
+            data-avatar="{{item}}"
+            bindtap="onPickProfileAvatar"
+          >
+            {{item}}
+          </view>
+        </view>
+      </view>
+
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-title">🔢 输入 4 位房间号</text>
+          <text class="online-badge">各自看地点</text>
+        </view>
+        <view class="panel-hint" style="margin-bottom:18rpx;">
+          随便输入 4 位数字（如 6688）直接创建间谍危机房间，或输入好友报给你的 4 位房号直接加入！留空点创建将自动随机分配。
+        </view>
+
+        <view class="code-entry-row">
+          <input
+            class="field-input code-big-input"
+            type="number"
+            maxlength="4"
+            value="{{roomCodeInput}}"
+            bindinput="onRoomCodeInput"
+            placeholder="4位数字"
+          />
+          <button class="btn code-rand-btn" bindtap="onRandomRoomCode">🎲 随机</button>
+        </view>
+
+        <view class="room-action-row">
+          <button class="btn btn-primary flex-1" loading="{{creatingRoom}}" bindtap="onCreateOnlineRoom">
+            🏠 创建房间
+          </button>
+          <button class="btn btn-secondary flex-1" loading="{{joiningRoom}}" bindtap="onJoinOnlineRoom">
+            🚪 加入房间
+          </button>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- ===== 2. 传手机翻卡看地点与职业 ===== -->
+  <block wx:elif="{{phase === 'reveal'}}">
+    <view class="reveal-wrap">
+      <view class="reveal-top">
+        <text class="reveal-step">看牌进度 {{revealIndex + 1}} / {{players.length}}</text>
+        <button class="btn btn-ghost" bindtap="onBackSetup">重新设置</button>
+      </view>
+
+      <view class="pass-title">请把手机交给 {{currentPlayer.avatar}} {{currentPlayer.name}}</view>
+
+      <view class="spy-card {{cardFlipped ? 'is-open' : ''}} {{cardFlipped && currentPlayer.isSpy ? 'is-spy' : ''}}" bindtap="onTapRevealCard">
+        <block wx:if="{{!cardFlipped}}">
+          <view class="sc-badge">{{currentPlayer.seat}}号位 · 防偷看锁定</view>
+          <view class="sc-avatar">{{currentPlayer.avatar}}</view>
+          <view class="sc-cta">👆 点击翻看你的地点与身份</view>
+          <view class="sc-warn">确保周围无人偷看屏幕</view>
+        </block>
+
+        <block wx:else>
+          <view class="sc-badge">{{currentPlayer.seat}}号 · {{currentPlayer.name}}</view>
+          <block wx:if="{{currentPlayer.isSpy}}">
+            <view class="role-pill role-pill--undercover">🕵️ 你是间谍！</view>
+            <view class="sc-big is-spy-text">未知地点</view>
+            <view class="sc-tip">你不知道大家的秘密地点！仔细听别人的问答，伪装自己并伺机猜出地点！</view>
+          </block>
+          <block wx:else>
+            <view class="role-pill role-pill--civilian">📍 秘密地点</view>
+            <view class="sc-big">{{location.icon}} {{location.name}}</view>
+            <view class="sc-role">你的职业：{{currentPlayer.role}}</view>
+            <view class="sc-tip">用贴合你职业的口吻回答问题，不要太直白暴露地点，找出答非所问的间谍！</view>
+          </block>
+          <view class="sc-warn">点击牌面或下方按钮隐藏</view>
+        </block>
+      </view>
+
+      <button class="btn btn-primary" style="width:100%;" bindtap="onTapRevealCard">
+        {{cardFlipped ? (revealIndex === players.length - 1 ? '✅ 全员看完，开始倒计时问答！' : '🔒 记住了，隐藏交给下一位') : '👆 翻开我的秘密卡片'}}
+      </button>
+    </view>
+  </block>
+
+  <!-- ===== 3. 问答推理与地点速查 ===== -->
+  <block wx:elif="{{phase === 'play'}}">
+    <view class="timer-banner">
+      <view>
+        <view class="tb-label">⏱️ 问答推理倒计时 · 由 {{firstQuestioner}} 开始发问</view>
+        <view class="tb-clock {{secondsLeft <= 60 ? 'is-urgent' : ''}}">{{clockText}}</view>
+      </view>
+      <button class="btn btn-secondary btn-sm" bindtap="onToggleTimer">{{timerRunning ? '⏸ 暂停' : '▶ 继续'}}</button>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">📍 全部 30 个候选地点（点击可划掉排除）</text>
+      </view>
+      <view class="loc-grid">
+        <view
+          wx:for="{{locations}}"
+          wx:key="id"
+          class="loc-chip {{item.crossed ? 'is-crossed' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onCrossLocation"
+        >
+          {{item.icon}} {{item.name}}
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-secondary flex-1" bindtap="onOpenSpyGuess">🕵️ 间谍抢猜地点</button>
+      <button class="btn btn-primary flex-1" bindtap="onOpenAccuse">🚨 投票指认间谍</button>
+    </view>
+
+    <!-- 间谍抢猜地点弹窗 -->
+    <view class="modal-mask" wx:if="{{showGuessModal}}" bindtap="onCloseModals">
+      <view class="modal-card" catchtap="noop">
+        <view class="modal-title">🕵️ 间谍亮明身份抢猜地点</view>
+        <view class="modal-desc">若猜中秘密地点，间谍直接翻盘获胜；猜错则平民获胜！</view>
+        <scroll-view scroll-y style="max-height:48vh;">
+          <view class="loc-grid">
+            <view
+              wx:for="{{locations}}"
+              wx:key="id"
+              class="loc-chip"
+              data-id="{{item.id}}"
+              data-name="{{item.name}}"
+              bindtap="onSubmitSpyGuess"
+            >
+              {{item.icon}} {{item.name}}
+            </view>
+          </view>
+        </scroll-view>
+        <button class="btn btn-secondary" bindtap="onCloseModals">取消</button>
+      </view>
+    </view>
+
+    <!-- 指认间谍弹窗 -->
+    <view class="modal-mask" wx:if="{{showAccuseModal}}" bindtap="onCloseModals">
+      <view class="modal-card" catchtap="noop">
+        <view class="modal-title">🚨 选择大家投票指认的间谍</view>
+        <view class="modal-desc">抓出真间谍则平民获胜（抓错则间谍逃脱获胜）！</view>
+        <view class="accuse-grid">
+          <view
+            wx:for="{{players}}"
+            wx:key="seat"
+            class="accuse-item"
+            data-seat="{{item.seat}}"
+            bindtap="onConfirmAccuse"
+          >
+            {{item.avatar}} {{item.name}}
+          </view>
+        </view>
+        <button class="btn btn-secondary" bindtap="onCloseModals">取消</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== 4. 终局复盘 ===== -->
+  <block wx:elif="{{phase === 'result'}}">
+    <view class="result-hero {{winner === 'civilian' ? 'is-good' : 'is-spy'}}">
+      <view class="rh-emoji">{{winner === 'civilian' ? '🏆' : '🕵️'}}</view>
+      <view class="rh-title">{{winTitle}}</view>
+      <view class="rh-desc">{{winReason}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">📍 本局秘密地点：{{location.icon}} {{location.name}}</text>
+      </view>
+      <view class="roster-list">
+        <view class="roster-item" wx:for="{{players}}" wx:key="seat">
+          <text class="ri-name">{{item.avatar}} {{item.name}}</text>
+          <text class="role-pill {{item.isSpy ? 'role-pill--undercover' : 'role-pill--civilian'}}">
+            {{item.isSpy ? '🕵️ 间谍' : item.role}}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-secondary flex-1" bindtap="onBackSetup">⚙️ 调人数</button>
+      <button class="btn btn-primary flex-2" bindtap="onStartGame">🔄 再来一局</button>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,112 @@
+<view class="page page--compact">
+  <!-- ===== 1. 选分类与计时 ===== -->
+  <block wx:if="{{phase === 'setup'}}">
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🤸 疯狂猜词（你比划我猜）</text>
+        <text class="panel-hint">复用 900+ 词库</text>
+      </view>
+      <view class="panel-hint">
+        一人拿手机面向队友（或举在额头），队友用语言描述或肢体比划，不能说出词里的字！支持点击按钮切词，也可开启「体感点头/抬头切词」。
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">⏱️ 单轮时长与操控</text>
+      </view>
+      <view class="segmented" style="margin-bottom:18rpx;">
+        <view
+          wx:for="{{durationOptions}}"
+          wx:key="value"
+          class="segmented-item {{duration === item.value ? 'is-active' : ''}}"
+          data-sec="{{item.value}}"
+          bindtap="onPickDuration"
+        >
+          {{item.label}}
+        </view>
+      </view>
+      <view class="motion-row">
+        <view>
+          <view class="m-title">📱 体感点头/抬头切词</view>
+          <view class="m-desc">手机横举额头时：低头答对，抬头跳过（同时也支持点屏）</view>
+        </view>
+        <switch checked="{{useMotion}}" color="#10b981" bindchange="onToggleMotion" />
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🗂️ 选择词库分类</text>
+        <button class="btn btn-ghost" bindtap="onSelectAllCat">全选随机</button>
+      </view>
+      <view class="cat-grid">
+        <view
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="cat-chip {{selectedCatId === item.id ? 'is-selected' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onPickCat"
+        >
+          <text class="cc-icon">{{item.icon}}</text>
+          <text class="cc-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <button class="btn btn-primary" bindtap="onStartRound">🚀 开始倒计时挑战（{{duration}}秒）</button>
+  </block>
+
+  <!-- ===== 2. 猜词实战大屏 ===== -->
+  <block wx:elif="{{phase === 'playing'}}">
+    <view class="play-bar">
+      <view class="pb-timer {{secondsLeft <= 10 ? 'is-urgent' : ''}}">⏱️ {{secondsLeft}}s</view>
+      <view class="pb-score">✅ {{correctCount}} · ⏭️ {{skipCount}}</view>
+      <button class="btn btn-ghost" bindtap="onFinishEarly">结束</button>
+    </view>
+
+    <view class="word-stage {{flashState}}">
+      <view class="ws-cat">{{currentCategory}}</view>
+      <view class="ws-word">{{currentWord}}</view>
+      <view class="ws-tip" wx:if="{{useMotion}}">📱 低头答对 · 抬头跳过 · 或点下方大按钮</view>
+      <view class="ws-tip" wx:else>队友比划或描述（禁说原字），猜中点右侧！</view>
+    </view>
+
+    <view class="big-controls">
+      <button class="big-btn big-btn--skip" bindtap="onSkipWord">
+        <text class="bb-icon">⏭️</text>
+        <text class="bb-text">跳过</text>
+      </button>
+      <button class="big-btn big-btn--ok" bindtap="onCorrectWord">
+        <text class="bb-icon">✅</text>
+        <text class="bb-text">猜对了！</text>
+      </button>
+    </view>
+  </block>
+
+  <!-- ===== 3. 本轮得分复盘 ===== -->
+  <block wx:elif="{{phase === 'result'}}">
+    <view class="score-hero">
+      <view class="sh-label">本轮最终得分</view>
+      <view class="sh-num">{{correctCount}}</view>
+      <view class="sh-sub">答对 {{correctCount}} 题 · 跳过 {{skipCount}} 题</view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">📋 本轮词单复盘</text>
+      </view>
+      <view class="recap-list">
+        <view class="recap-row" wx:for="{{history}}" wx:key="index">
+          <text class="rr-word">{{item.word}}</text>
+          <text class="rr-tag {{item.ok ? 'is-ok' : 'is-skip'}}">{{item.ok ? '✅ 猜对' : '⏭️ 跳过'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="modal-actions">
+      <button class="btn btn-secondary flex-1" bindtap="onBackSetup">换分类</button>
+      <button class="btn btn-primary flex-2" bindtap="onStartRound">🔄 再来一轮</button>
+    </view>
+  </block>
+</view>

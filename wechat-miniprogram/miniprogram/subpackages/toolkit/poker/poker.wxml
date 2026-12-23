@@ -1,0 +1,84 @@
+<view class="page page--compact poker-page">
+  <!-- 顶部牌堆状态与模式 -->
+  <view class="panel" style="padding:20rpx 24rpx;">
+    <view class="poker-top-row">
+      <view>
+        <view class="pt-title">🃏 剩余牌堆：{{mode === 'deck' ? (remainingCount + ' / ' + totalDeckSize + ' 张') : '无限随机模式'}}</view>
+        <view class="pt-sub">已抽 {{drawnHistory.length}} 张 · 点击牌面或下方按钮抽牌</view>
+      </view>
+      <view class="pt-toggles">
+        <text class="mini-pill {{includeJokers ? 'is-on' : ''}}" bindtap="onToggleJokers">{{includeJokers ? '54张(含王)' : '52张'}}</text>
+        <text class="mini-pill {{mode === 'deck' ? 'is-on' : ''}}" bindtap="onToggleMode">{{mode === 'deck' ? '不放回' : '无限抽'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 核心扑克牌展示舞台 -->
+  <view class="poker-stage">
+    <view class="poker-card {{isShuffling ? 'is-shuffling' : ''}} {{currentCard ? 'is-face' : 'is-back'}} {{currentCard && currentCard.isRed ? 'is-red' : ''}}" bindtap="onDrawCard">
+      <!-- 牌背（刚洗好或初始态） -->
+      <block wx:if="{{!currentCard}}">
+        <view class="back-frame">
+          <view class="back-emblem">🂠</view>
+          <view class="back-title">{{isShuffling ? '正在高速洗牌...' : '轻点抽一张随机牌'}}</view>
+          <view class="back-sub">ADAXI PARTY DECK</view>
+        </view>
+      </block>
+
+      <!-- 真实扑克牌面 -->
+      <block wx:else>
+        <view class="corner corner-tl">
+          <view class="c-rank">{{currentCard.rankLabel}}</view>
+          <view class="c-suit">{{currentCard.suitSymbol}}</view>
+        </view>
+
+        <view class="center-art">
+          <view class="ca-symbol {{currentCard.isJoker ? 'ca-joker' : ''}}">{{currentCard.centerArt}}</view>
+          <view class="ca-name">{{currentCard.fullName}}</view>
+        </view>
+
+        <view class="corner corner-br">
+          <view class="c-rank">{{currentCard.rankLabel}}</view>
+          <view class="c-suit">{{currentCard.suitSymbol}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 酒桌抽牌玩法提示（可开关） -->
+  <view class="rule-card" wx:if="{{showDrinkingRule && currentCard}}">
+    <view class="rc-head">
+      <text class="rc-tag">🍺 酒桌抽牌参考规则</text>
+      <text class="rc-hide" bindtap="onToggleRule">隐藏规则</text>
+    </view>
+    <view class="rc-text">{{currentCard.drinkRule}}</view>
+  </view>
+  <view class="show-rule-bar" wx:elif="{{!showDrinkingRule}}">
+    <text class="rc-hide" bindtap="onToggleRule">🍺 显示酒桌抽牌玩法规则</text>
+  </view>
+
+  <!-- 主操作按钮：抽牌 & 洗牌 -->
+  <view class="poker-actions">
+    <button class="btn btn-secondary shuffle-btn" bindtap="onShuffleDeck">🔀 洗牌</button>
+    <button class="btn btn-primary flex-1" bindtap="onDrawCard">
+      {{remainingCount === 0 && mode === 'deck' ? '🔀 牌堆已空，重新洗牌' : '🃏 随机抽一张牌'}}
+    </button>
+  </view>
+
+  <!-- 已抽出的牌历史记录 -->
+  <view class="panel" wx:if="{{drawnHistory.length > 0}}" style="padding:20rpx 24rpx;">
+    <view class="panel-head" style="margin-bottom:14rpx;">
+      <text class="panel-title">📜 已抽牌记录（最新在前）</text>
+      <text class="panel-hint">{{drawnHistory.length}} 张</text>
+    </view>
+    <scroll-view scroll-x class="hist-scroll" enable-flex>
+      <view
+        wx:for="{{drawnHistory}}"
+        wx:key="uid"
+        class="hist-chip {{item.isRed ? 'is-red' : ''}}"
+      >
+        {{item.suitSymbol}}{{item.rankLabel}}
+      </view>
+    </scroll-view>
+  </view>
+</view>

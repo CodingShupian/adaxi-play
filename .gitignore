@@ -1,0 +1,19 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies
+node_modules/
+
+# Local private configs (NEVER commit real AppID / CloudBase EnvID)
+wechat-miniprogram/project.config.json
+wechat-miniprogram/project.private.config.json
+wechat-miniprogram/miniprogram/config.local.js
+
+# Generated build artifacts & temp caches
+dist/
+xhs-minitool/dist/*.zip
+*.log
+.skillhub-upload/

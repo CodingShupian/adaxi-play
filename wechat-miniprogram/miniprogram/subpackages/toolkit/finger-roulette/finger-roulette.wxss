@@ -1,0 +1,138 @@
+.arena {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: radial-gradient(circle at 50% 45%, #f4f0ff 0%, #edf5ff 100%);
+}
+
+.arena-top {
+  position: relative;
+  z-index: 20;
+  padding: 28rpx 32rpx;
+}
+
+.at-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.at-title {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #18181b;
+}
+
+.pick-pills {
+  display: flex;
+  gap: 10rpx;
+}
+
+.pp-btn {
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: #f4f4f5;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: #52525b;
+}
+
+.pp-btn.is-active {
+  background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+  color: #ffffff;
+}
+
+.at-status {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #71717a;
+}
+
+.center-hud {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  width: 82%;
+}
+
+.ch-emoji {
+  font-size: 112rpx;
+}
+
+.ch-tip {
+  margin-top: 16rpx;
+  font-size: 38rpx;
+  font-weight: 900;
+  color: #18181b;
+}
+
+.ch-num {
+  font-size: 180rpx;
+  font-weight: 900;
+  color: #d97706;
+  text-shadow: 0 0 40rpx rgba(252, 211, 77, 0.45);
+}
+
+.ch-win {
+  font-size: 46rpx;
+  font-weight: 900;
+  color: #059669;
+}
+
+.ch-sub {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #71717a;
+}
+
+@keyframes ringPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.12); }
+}
+
+.finger-ring {
+  position: fixed;
+  width: 170rpx;
+  height: 170rpx;
+  border-radius: 50%;
+  border: 10rpx solid #3b82f6;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 15;
+  animation: ringPulse 0.9s ease-in-out infinite;
+}
+
+.finger-ring.is-winner {
+  width: 240rpx;
+  height: 240rpx;
+  border-width: 14rpx;
+  z-index: 18;
+}
+
+.finger-ring.is-loser {
+  opacity: 0.16;
+  animation: none;
+}
+
+.fr-core {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  opacity: 0.4;
+}
+
+.fr-label {
+  position: absolute;
+  font-size: 64rpx;
+}

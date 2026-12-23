@@ -1,0 +1,92 @@
+.deck-grid {
+  display: flex;
+  gap: 12rpx;
+}
+
+.deck-chip {
+  flex: 1;
+  padding: 18rpx 8rpx;
+  border-radius: 22rpx;
+  background: #f4f4f5;
+  border: 2rpx solid #e4e4e7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.deck-chip.is-active {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: #f43f5e;
+}
+
+.dc-icon {
+  font-size: 36rpx;
+}
+
+.dc-name {
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.td-card {
+  min-height: 480rpx;
+  border-radius: 40rpx;
+  padding: 44rpx 34rpx;
+  background: linear-gradient(160deg, #fff0f4 0%, #ffffff 100%);
+  border: 3rpx solid #e4e4e7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.td-card.is-truth {
+  background: linear-gradient(160deg, #edf5ff 0%, #ffffff 100%);
+  border-color: rgba(59, 130, 246, 0.58);
+}
+
+.td-card.is-dare {
+  background: linear-gradient(160deg, #fff0f4 0%, #fff0f4 100%);
+  border-color: rgba(244, 63, 94, 0.62);
+}
+
+.td-emoji {
+  font-size: 100rpx;
+  margin-top: 60rpx;
+}
+
+.td-placeholder {
+  font-size: 28rpx;
+  color: #71717a;
+  margin-bottom: 60rpx;
+}
+
+.td-text {
+  font-size: 40rpx;
+  font-weight: 900;
+  color: #18181b;
+  line-height: 1.5;
+  margin: 24rpx 0;
+}
+
+.td-foot {
+  font-size: 23rpx;
+  color: #71717a;
+}
+
+.draw-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.btn-truth {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow: 0 10rpx 24rpx rgba(59, 130, 246, 0.28);
+}
+
+.btn-dare {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+  box-shadow: 0 10rpx 24rpx rgba(244, 63, 94, 0.28);
+}

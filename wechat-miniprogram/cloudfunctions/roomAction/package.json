@@ -1,0 +1,12 @@
+{
+  "name": "room-action",
+  "version": "1.0.0",
+  "description": "阿达西一起玩微信小程序多人联机权威云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  },
+  "overrides": {
+    "sax": "1.4.1"
+  }
+}

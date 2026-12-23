@@ -1,0 +1,79 @@
+<view class="page page--compact reveal-page">
+  <!-- 顶部进度条与重发 -->
+  <view class="reveal-top">
+    <text class="reveal-progress-text">看牌进度 {{currentIndex + 1}} / {{totalPlayers}}</text>
+    <button class="btn btn-ghost" bindtap="onRedeal">🔀 换词重发</button>
+  </view>
+
+  <view class="dots-row">
+    <view
+      wx:for="{{players}}"
+      wx:key="id"
+      class="dot {{index < currentIndex ? 'is-done' : index === currentIndex ? 'is-current' : ''}}"
+    ></view>
+  </view>
+
+  <!-- 交接提示 -->
+  <view class="pass-head" wx:if="{{currentPlayer}}">
+    <view class="pass-eyebrow">请把手机交给</view>
+    <view class="pass-name">{{currentPlayer.avatar}} {{currentPlayer.name}}</view>
+    <view class="rename-link" bindtap="onOpenRename">✏️ 修改 TA 的昵称</view>
+  </view>
+
+  <!-- 3D 翻牌容器 -->
+  <view class="card-scene" wx:if="{{currentPlayer}}" bindtap="onTapCard">
+    <view class="flip-card {{isFlipped ? 'is-flipped' : ''}}">
+      <!-- 牌背（防偷看锁定） -->
+      <view class="card-face card-back">
+        <view class="seat-pill">{{currentPlayer.seat}} 号位 · 仅限本人查看</view>
+        <view class="back-center">
+          <view class="back-avatar">{{currentPlayer.avatar}}</view>
+          <view class="back-cta">👆 点击卡牌翻看词语</view>
+        </view>
+        <view class="back-warn">请确保周围没有其他玩家偷看屏幕</view>
+      </view>
+
+      <!-- 牌面（身份与词语） -->
+      <view class="card-face card-front {{frontThemeClass}}">
+        <view class="front-top">
+          <text>{{currentPlayer.seat}}号 · {{currentPlayer.name}}</text>
+          <text>{{categoryIcon}} {{categoryName}}</text>
+        </view>
+
+        <view class="front-body">
+          <view class="role-pill role-pill--{{showRoleBadge ? currentPlayer.role : 'mystery'}}">
+            {{showRoleBadge ? (roleIcon + ' ' + roleLabel) : '🤫 神秘身份（暗牌模式）'}}
+          </view>
+          <view class="card-word {{isBlank ? 'card-word--blank' : ''}}">
+            {{isBlank ? '白 板' : currentPlayer.word}}
+          </view>
+          <view class="card-tip">{{cardTip}}</view>
+        </view>
+
+        <view class="front-foot">点击卡牌或下方按钮即可隐藏</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="reveal-cta-wrap">
+    <button
+      class="btn btn-primary {{isTransitioning ? 'btn-disabled' : ''}}"
+      bindtap="onTapCard"
+    >
+      {{isTransitioning ? '正在隐藏牌面...' : isFlipped ? (isLastPlayer ? '✅ 全员看牌完毕，进入发言！' : '🔒 记住了，隐藏并交给 ' + nextPlayerName) : '👆 翻开我的身份牌'}}
+    </button>
+  </view>
+
+  <!-- 临时改名弹窗 -->
+  <view class="modal-mask" wx:if="{{showRenameModal}}" bindtap="onCloseRename">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">修改 {{currentPlayer.seat}} 号玩家昵称</view>
+      <input class="field-input" maxlength="12" value="{{renameValue}}" bindinput="onRenameInput" placeholder="输入昵称" />
+      <view class="modal-actions">
+        <button class="btn btn-secondary flex-1" bindtap="onCloseRename">取消</button>
+        <button class="btn btn-primary flex-1" bindtap="onConfirmRename">确认</button>
+      </view>
+    </view>
+  </view>
+</view>

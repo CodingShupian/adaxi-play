@@ -1,0 +1,330 @@
+<view class="page {{phase === 'setup' && playMode === 'online' ? 'page--compact' : ''}}">
+  <!-- ===== 1. 开局模式选择（线下单屏 vs 线上联机） ===== -->
+  <block wx:if="{{phase === 'setup'}}">
+    <view class="mode-switch">
+      <view
+        class="mode-tab {{playMode === 'local' ? 'is-active' : ''}}"
+        data-mode="local"
+        bindtap="onSwitchPlayMode"
+      >
+        <text class="mode-tab-title">📱 线下单屏玩</text>
+        <text class="mode-tab-sub">一部手机轮流看牌+法官台</text>
+      </view>
+      <view
+        class="mode-tab {{playMode === 'online' ? 'is-active' : ''}}"
+        data-mode="online"
+        bindtap="onSwitchPlayMode"
+      >
+        <text class="mode-tab-title">🌐 线上联机玩</text>
+        <text class="mode-tab-sub">建房输入房间号各看各牌</text>
+      </view>
+    </view>
+
+    <!-- 线下单屏配置 -->
+    <block wx:if="{{playMode === 'local'}}">
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🐺 选择经典板子（共 {{totalPlayers}} 人）</text>
+      </view>
+      <view class="preset-row">
+        <view
+          wx:for="{{presets}}"
+          wx:key="id"
+          class="preset-chip {{activePreset === item.id ? 'is-active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onPickPreset"
+        >
+          {{item.name}}
+        </view>
+      </view>
+      <view class="panel-hint" style="margin-top:14rpx;">
+        无需专门牺牲一名朋友当法官！支持传手机发身份 + 天黑闭眼全流程法官台 + 自动记录守/刀/救/毒/查验与胜负判定。
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🎭 角色微调</text>
+        <text class="panel-hint">狼 {{wolfTotal}} · 神 {{godTotal}} · 民 {{roleCounts.villager}}</text>
+      </view>
+      <view class="role-list">
+        <view class="role-row" wx:for="{{roleDefs}}" wx:key="id">
+          <view class="rr-left">
+            <text class="rr-icon">{{item.icon}}</text>
+            <view>
+              <view class="rr-name">{{item.name}}</view>
+              <view class="rr-desc">{{item.shortDesc}}</view>
+            </view>
+          </view>
+          <view class="stepper">
+            <view class="step-btn" data-id="{{item.id}}" data-delta="-1" bindtap="onAdjustRole">−</view>
+            <text class="step-val">{{roleCounts[item.id]}}</text>
+            <view class="step-btn" data-id="{{item.id}}" data-delta="1" bindtap="onAdjustRole">+</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head" style="margin-bottom:12rpx;">
+        <text class="panel-title">⚖️ 狼人胜负规则</text>
+      </view>
+      <view class="segmented">
+        <view class="segmented-item {{winRule === 'side' ? 'is-active' : ''}}" data-rule="side" bindtap="onSetWinRule">
+          屠边（标准：民或神全灭）
+        </view>
+        <view class="segmented-item {{winRule === 'all' ? 'is-active' : ''}}" data-rule="all" bindtap="onSetWinRule">
+          屠城（好人全灭）
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-primary flex-1" bindtap="onStartDeal">🐺 开始发身份牌（{{totalPlayers}}人）</button>
+    </view>
+    </block>
+
+    <!-- 线上联机配置 -->
+    <block wx:else>
+      <view class="panel">
+        <view class="panel-head" style="margin-bottom:14rpx;">
+          <text class="panel-title">🎭 设置参加游戏的名称</text>
+          <text class="online-badge">进房显示</text>
+        </view>
+        <view class="online-name-row">
+          <view class="online-av-badge">{{profileAvatar}}</view>
+          <input
+            class="field-input flex-1"
+            maxlength="12"
+            value="{{profileName}}"
+            bindinput="onProfileNameInput"
+            placeholder="输入你的游戏昵称"
+          />
+        </view>
+        <view class="av-strip">
+          <view
+            wx:for="{{avatars}}"
+            wx:key="*this"
+            class="av-chip {{profileAvatar === item ? 'is-active' : ''}}"
+            data-avatar="{{item}}"
+            bindtap="onPickProfileAvatar"
+          >
+            {{item}}
+          </view>
+        </view>
+      </view>
+
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-title">🔢 输入 4 位房间号</text>
+          <text class="online-badge">各自看牌</text>
+        </view>
+        <view class="panel-hint" style="margin-bottom:18rpx;">
+          随便输入 4 位数字（如 6688）直接创建狼人杀房间，或输入好友报给你的 4 位房号直接加入！留空点创建将自动随机分配。
+        </view>
+
+        <view class="code-entry-row">
+          <input
+            class="field-input code-big-input"
+            type="number"
+            maxlength="4"
+            value="{{roomCodeInput}}"
+            bindinput="onRoomCodeInput"
+            placeholder="4位数字"
+          />
+          <button class="btn code-rand-btn" bindtap="onRandomRoomCode">🎲 随机</button>
+        </view>
+
+        <view class="room-action-row">
+          <button class="btn btn-primary flex-1" loading="{{creatingRoom}}" bindtap="onCreateOnlineRoom">
+            🏠 创建房间
+          </button>
+          <button class="btn btn-secondary flex-1" loading="{{joiningRoom}}" bindtap="onJoinOnlineRoom">
+            🚪 加入房间
+          </button>
+        </view>
+      </view>
+
+      <view class="panel">
+        <view class="panel-head" style="margin-bottom:14rpx;">
+          <text class="panel-title">💡 线上联机 3 步开玩</text>
+        </view>
+        <view class="step-list">
+          <view class="step-item">
+            <text class="step-num">1</text>
+            <text class="step-txt">先在上方设好你的游戏名称和头像，房主点「创建房间」获得 4 位房间号。</text>
+          </view>
+          <view class="step-item">
+            <text class="step-num">2</text>
+            <text class="step-txt">大家在狼人杀联机页输入同一个 4 位房间号（或点转发卡片）加入同一房间。</text>
+          </view>
+          <view class="step-item">
+            <text class="step-num">3</text>
+            <text class="step-txt">房主配好板子发牌，每人手机私密看牌、夜晚按身份行动、白天暗投放逐！</text>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- ===== 2. 传手机发身份牌 ===== -->
+  <block wx:elif="{{phase === 'reveal'}}">
+    <view class="reveal-wrap">
+      <view class="reveal-top">
+        <text class="reveal-step">发牌 {{revealIndex + 1}} / {{players.length}}</text>
+        <button class="btn btn-ghost" bindtap="onResetSetup">重选板子</button>
+      </view>
+      <view class="pass-title">请把手机交给 {{currentPlayer.seat}} 号玩家</view>
+
+      <view class="ww-card {{cardFlipped ? 'is-open camp-' + currentPlayer.camp : ''}}" bindtap="onTapReveal">
+        <block wx:if="{{!cardFlipped}}">
+          <view class="wc-seat">{{currentPlayer.seat}} 号位 · 仅限本人查看</view>
+          <view class="wc-av">{{currentPlayer.avatar}}</view>
+          <view class="wc-cta">👆 点击翻开你的狼人杀身份</view>
+          <view class="wc-warn">请勿让身旁玩家看到屏幕</view>
+        </block>
+        <block wx:else>
+          <view class="wc-seat">{{currentPlayer.seat}} 号玩家</view>
+          <view class="wc-icon">{{currentPlayer.roleIcon}}</view>
+          <view class="wc-role">{{currentPlayer.roleName}}</view>
+          <view class="role-pill {{currentPlayer.camp === 'wolf' ? 'role-pill--undercover' : currentPlayer.camp === 'god' ? 'role-pill--blank' : 'role-pill--civilian'}}">
+            {{currentPlayer.camp === 'wolf' ? '🐺 狼人阵营' : currentPlayer.camp === 'god' ? '✨ 神职阵营' : '🛡️ 平民阵营'}}
+          </view>
+          <view class="wc-tip">{{currentPlayer.roleTip}}</view>
+          <view class="wc-warn">点击牌面或下方按钮隐藏</view>
+        </block>
+      </view>
+
+      <button class="btn btn-primary" style="width:100%;" bindtap="onTapReveal">
+        {{cardFlipped ? (revealIndex === players.length - 1 ? '🌙 全员发牌完毕，进入第 1 夜' : '🔒 记住了，隐藏交给下一位') : '👆 翻开我的身份牌'}}
+      </button>
+    </view>
+  </block>
+
+  <!-- ===== 3. 天黑闭眼 · 夜晚引导台 ===== -->
+  <block wx:elif="{{phase === 'night'}}">
+    <view class="night-banner">
+      <view class="nb-tag">🌙 第 {{day}} 夜 · 夜晚行动引导</view>
+      <view class="nb-script">「{{nightStepTitle}}」</view>
+      <view class="nb-desc">{{nightStepDesc}}</view>
+    </view>
+
+    <!-- 女巫专属操作面板 -->
+    <view class="panel" wx:if="{{currentNightRole === 'witch'}}">
+      <view class="panel-head">
+        <text class="panel-title">🧪 女巫药水状态</text>
+        <text class="panel-hint">解药：{{witchHasSave ? '可用' : '已用'}} · 毒药：{{witchHasPoison ? '可用' : '已用'}}</text>
+      </view>
+      <view class="witch-info">
+        {{nightKillSeat ? ('昨晚被狼人袭击的是：' + nightKillSeat + ' 号玩家') : '昨晚狼人空刀，无人被袭'}}
+      </view>
+      <view class="witch-btns">
+        <button
+          class="btn btn-success btn-sm flex-1 {{(!witchHasSave || !nightKillSeat) ? 'btn-disabled' : ''}}"
+          bindtap="onWitchSave"
+        >
+          💚 使用解药救 {{nightKillSeat || ''}}号
+        </button>
+        <button class="btn btn-secondary btn-sm flex-1" bindtap="onNightSkip">⏭️ 本夜不用药</button>
+      </view>
+      <view class="panel-hint" style="margin-top:16rpx;" wx:if="{{witchHasPoison}}">
+        或者点击下方任意存活玩家，对其使用「💀 毒药」：
+      </view>
+    </view>
+
+    <!-- 存活玩家选择网格 -->
+    <view class="ww-grid">
+      <view
+        wx:for="{{players}}"
+        wx:key="seat"
+        class="ww-tile {{!item.alive ? 'is-dead' : ''}} {{nightSelectedSeat === item.seat ? 'is-picked' : ''}}"
+        data-seat="{{item.seat}}"
+        bindtap="onPickNightSeat"
+      >
+        <view class="wt-av">{{item.avatar}}</view>
+        <view class="wt-seat">{{item.seat}}号</view>
+        <view class="wt-status">{{item.alive ? '存活' : '出局'}}</view>
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-secondary" bindtap="onNightSkip">跳过/空操作</button>
+      <button class="btn btn-primary flex-1" bindtap="onConfirmNightStep">确认行动，下一步 →</button>
+    </view>
+  </block>
+
+  <!-- ===== 4. 天亮白天 · 死讯与放逐投票 ===== -->
+  <block wx:elif="{{phase === 'day'}}">
+    <view class="day-banner">
+      <view class="db-tag">☀️ 第 {{day}} 天 · 天亮请睁眼</view>
+      <view class="db-news">{{dawnMessage}}</view>
+      <view class="db-sub" wx:if="{{hunterAlert}}">{{hunterAlert}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🗳️ 白天讨论与投票放逐</text>
+        <button class="btn btn-ghost" bindtap="onToggleJudgeReveal">{{judgeReveal ? '🙈 隐藏法官底牌' : '👁️ 法官看底牌'}}</button>
+      </view>
+      <view class="panel-hint" style="margin-bottom:14rpx;">
+        点击存活玩家即可执行白天投票放逐（或点击底部「无人放逐」直接进入下一夜）。
+      </view>
+      <view class="ww-grid">
+        <view
+          wx:for="{{players}}"
+          wx:key="seat"
+          class="ww-tile {{!item.alive ? 'is-dead' : ''}}"
+          data-seat="{{item.seat}}"
+          bindtap="onTapDayPlayer"
+        >
+          <view class="wt-av">{{item.avatar}}</view>
+          <view class="wt-seat">{{item.seat}}号</view>
+          <view class="wt-role" wx:if="{{judgeReveal || !item.alive}}">{{item.roleIcon}} {{item.roleName}}</view>
+          <view class="wt-status" wx:else>● 存活</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-secondary flex-1" bindtap="onEnterNextNight">🌙 平安/平票入夜</button>
+      <button class="btn btn-danger" bindtap="onForceEnd">🔓 亮牌</button>
+    </view>
+  </block>
+
+  <!-- ===== 5. 终局复盘 ===== -->
+  <block wx:elif="{{phase === 'result'}}">
+    <view class="result-hero {{winner === 'good' ? 'is-good' : 'is-wolf'}}">
+      <view class="rh-emoji">{{winner === 'good' ? '🏆' : '🐺'}}</view>
+      <view class="rh-title">{{winTitle}}</view>
+      <view class="rh-desc">{{winReason}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🎭 全员身份复盘</text>
+      </view>
+      <view class="roster-list">
+        <view class="roster-item" wx:for="{{players}}" wx:key="seat">
+          <text class="ri-name">{{item.avatar}} {{item.seat}}号 · {{item.alive ? '存活' : item.deathReason}}</text>
+          <text class="role-pill {{item.camp === 'wolf' ? 'role-pill--undercover' : item.camp === 'god' ? 'role-pill--blank' : 'role-pill--civilian'}}">
+            {{item.roleIcon}} {{item.roleName}}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <view class="panel" wx:if="{{logs.length > 0}}">
+      <view class="panel-head">
+        <text class="panel-title">📜 对局记录</text>
+      </view>
+      <view class="log-list">
+        <view class="log-line" wx:for="{{logs}}" wx:key="index">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-secondary flex-1" bindtap="onResetSetup">⚙️ 换板子</button>
+      <button class="btn btn-primary flex-2" bindtap="onStartDeal">🔄 再来一局</button>
+    </view>
+  </block>
+</view>

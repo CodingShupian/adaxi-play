@@ -1,0 +1,136 @@
+.winner-hero {
+  border-radius: 38rpx;
+  padding: 44rpx 32rpx;
+  text-align: center;
+  border: 3rpx solid #e4e4e7;
+  background: #ffffff;
+}
+
+.winner-hero--civilian {
+  background: linear-gradient(160deg, rgba(59, 130, 246, 0.34), #ffffff 76%);
+  border-color: rgba(59, 130, 246, 0.55);
+}
+
+.winner-hero--undercover,
+.winner-hero--undercover_and_blank {
+  background: linear-gradient(160deg, rgba(244, 63, 94, 0.34), #ffffff 76%);
+  border-color: rgba(244, 63, 94, 0.55);
+}
+
+.winner-hero--blank {
+  background: linear-gradient(160deg, rgba(245, 158, 11, 0.36), #ffffff 76%);
+  border-color: rgba(245, 158, 11, 0.58);
+}
+
+.winner-emoji {
+  font-size: 94rpx;
+}
+
+.winner-title {
+  margin-top: 12rpx;
+  font-size: 44rpx;
+  font-weight: 900;
+  color: #18181b;
+}
+
+.winner-reason {
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  color: #52525b;
+  line-height: 1.55;
+}
+
+.words-row {
+  display: flex;
+  gap: 18rpx;
+}
+
+.word-box {
+  flex: 1;
+  border-radius: 26rpx;
+  padding: 26rpx 18rpx;
+  text-align: center;
+}
+
+.word-box--civilian {
+  background: rgba(59, 130, 246, 0.16);
+  border: 2rpx solid rgba(59, 130, 246, 0.38);
+}
+
+.word-box--undercover {
+  background: rgba(244, 63, 94, 0.16);
+  border: 2rpx solid rgba(244, 63, 94, 0.38);
+}
+
+.word-label {
+  font-size: 23rpx;
+  color: #71717a;
+  font-weight: 700;
+}
+
+.word-val {
+  margin-top: 10rpx;
+  font-size: 40rpx;
+  font-weight: 900;
+  color: #18181b;
+}
+
+.roster {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 20rpx;
+  border-radius: 24rpx;
+  background: #faf9f6;
+  border: 2rpx solid rgba(255, 255, 255, 0.07);
+}
+
+.roster-left {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.roster-av {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  background: #f4f4f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+}
+
+.roster-name {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.roster-sub {
+  font-size: 22rpx;
+  color: #71717a;
+  margin-top: 4rpx;
+}
+
+.logs {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.log-item {
+  font-size: 24rpx;
+  color: #52525b;
+  padding: 14rpx 20rpx;
+  border-radius: 18rpx;
+  background: #faf9f6;
+  border-left: 6rpx solid #ff6b4a;
+}

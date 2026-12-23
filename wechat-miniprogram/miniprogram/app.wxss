@@ -1,0 +1,540 @@
+/* 聚会游戏大厅 · 方案 B 潮玩便当盒波普多巴胺全局设计系统（Bento Neo-Pop） */
+
+page {
+  background-color: #fff9ee;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.085) 2rpx, transparent 2rpx);
+  background-size: 28rpx 28rpx;
+  color: #111111;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  box-sizing: border-box;
+  min-height: 100vh;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+view,
+text,
+button,
+input,
+scroll-view {
+  box-sizing: border-box;
+}
+
+button::after {
+  border: none;
+}
+
+/* 彻底覆盖微信 style: v2 默认的 button:not([size='mini']) { width: 184px }，防止全站按钮文案被截断 */
+button:not([size='mini']) {
+  width: auto;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+button.btn:not([size='mini']) {
+  width: 100%;
+}
+
+button.btn.btn-ghost:not([size='mini']),
+.footer-bar > button.btn:not(:only-child):not(.flex-1):not(.flex-2):not([size='mini']),
+.room-share-row > button.btn:not(.flex-1):not([size='mini']),
+.rb-actions > button.btn:not(.flex-1):not([size='mini']),
+.boom-btns > button.btn:not(.flex-1):not([size='mini']),
+.add-row > button.btn:not(.flex-1):not([size='mini']),
+.panel-head button.btn:not([size='mini']),
+button.btn.flex-1:not([size='mini']),
+button.btn.flex-2:not([size='mini']) {
+  width: auto;
+  min-width: 0;
+}
+
+.footer-bar > button.btn:not(:only-child):not(.flex-1):not(.flex-2):not([size='mini']),
+.room-share-row > button.btn:not(.flex-1):not([size='mini']),
+.rb-actions > button.btn:not(.flex-1):not([size='mini']),
+.boom-btns > button.btn:not(.flex-1):not([size='mini']),
+.add-row > button.btn:not(.flex-1):not([size='mini']),
+.panel-head button.btn:not([size='mini']),
+button.btn.btn-ghost:not([size='mini']) {
+  flex-shrink: 0;
+}
+
+.page {
+  width: 100%;
+  max-width: 960rpx;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 24rpx 28rpx calc(184rpx + constant(safe-area-inset-bottom));
+  padding: 24rpx 28rpx calc(184rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.page--compact {
+  padding-bottom: calc(56rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(56rpx + env(safe-area-inset-bottom));
+}
+
+/* ===== 粗描边波普面板卡片 ===== */
+.panel {
+  background: #ffffff;
+  border: 4rpx solid #111111;
+  border-radius: 32rpx;
+  padding: 28rpx;
+  box-shadow: 6rpx 8rpx 0 #111111;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.panel-title {
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #111111;
+}
+
+.panel-hint {
+  font-size: 24rpx;
+  color: #3f3f46;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ===== 潮玩波普按钮体系 ===== */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  width: auto;
+  height: 92rpx;
+  padding: 0 30rpx;
+  border-radius: 26rpx;
+  border: 4rpx solid #111111;
+  box-shadow: 4rpx 6rpx 0 #111111;
+  font-size: 30rpx;
+  font-weight: 900;
+  color: #111111;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn:active {
+  transform: translate(2rpx, 3rpx);
+  box-shadow: 2rpx 3rpx 0 #111111;
+}
+
+.btn-primary {
+  background: #ff6a1a;
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: #111111;
+}
+
+.btn-danger {
+  background: #ff4d8d;
+  color: #ffffff;
+}
+
+.btn-success {
+  background: #00d084;
+  color: #111111;
+}
+
+.btn-ghost {
+  width: auto !important;
+  height: 62rpx;
+  padding: 0 22rpx;
+  border-radius: 999rpx;
+  background: #f7e018;
+  border: 3rpx solid #111111;
+  box-shadow: 3rpx 4rpx 0 #111111;
+  color: #111111;
+  font-size: 23rpx;
+  font-weight: 900;
+}
+
+.btn-sm {
+  height: 68rpx;
+  padding: 0 22rpx;
+  border-radius: 20rpx;
+  font-size: 25rpx;
+}
+
+.btn-block {
+  width: 100% !important;
+}
+
+.btn-disabled {
+  opacity: 0.42;
+}
+
+/* ===== 底部固定操作栏 ===== */
+.footer-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 960rpx;
+  margin: 0 auto;
+  z-index: 30;
+  padding: 20rpx 28rpx calc(26rpx + constant(safe-area-inset-bottom));
+  padding: 20rpx 28rpx calc(26rpx + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(255, 249, 238, 0) 0%, rgba(255, 249, 238, 0.96) 24%, #fff9ee 100%);
+  display: flex;
+  gap: 18rpx;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex-2 {
+  flex: 1.5;
+}
+
+/* ===== 身份胶囊徽章 ===== */
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  border: 3rpx solid #111111;
+  font-size: 24rpx;
+  font-weight: 900;
+  color: #111111;
+}
+
+.role-pill--civilian {
+  background: #3fa9f5;
+  color: #111111;
+}
+
+.role-pill--undercover {
+  background: #ff5492;
+  color: #111111;
+}
+
+.role-pill--blank {
+  background: #f7e018;
+  color: #111111;
+}
+
+.role-pill--mystery {
+  background: #ffffff;
+  color: #111111;
+}
+
+/* ===== 状态标签 ===== */
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: #ffffff;
+  border: 3rpx solid #111111;
+  box-shadow: 3rpx 3rpx 0 #111111;
+  font-size: 23rpx;
+  color: #27272a;
+  font-weight: 700;
+}
+
+.stat-pill-strong {
+  color: #111111;
+  font-weight: 900;
+}
+
+/* ===== 分段选择器 ===== */
+.segmented {
+  display: flex;
+  gap: 10rpx;
+  background: #fff3d6;
+  border: 3rpx solid #111111;
+  padding: 8rpx;
+  border-radius: 22rpx;
+}
+
+.segmented-item {
+  flex: 1;
+  height: 66rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #3f3f46;
+}
+
+.segmented-item.is-active {
+  background: #111111;
+  color: #f7e018;
+}
+
+/* ===== 输入框 ===== */
+.field-input {
+  width: 100%;
+  height: 84rpx;
+  min-height: 84rpx;
+  line-height: normal;
+  padding: 0 24rpx;
+  border-radius: 22rpx;
+  background: #ffffff;
+  border: 4rpx solid #111111;
+  color: #111111;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+/* ===== 弹窗遮罩 ===== */
+.modal-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  background: rgba(17, 17, 17, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32rpx;
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 680rpx;
+  max-height: 82vh;
+  background: #fff9ee;
+  border: 5rpx solid #111111;
+  border-radius: 36rpx;
+  padding: 36rpx 30rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 22rpx;
+  box-shadow: 10rpx 12rpx 0 #111111;
+}
+
+.modal-title {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #111111;
+}
+
+.modal-desc {
+  font-size: 26rpx;
+  color: #3f3f46;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+/* ===== 通用双模式切换（线下单屏 / 线上联机）与建房入房卡片 ===== */
+.mode-switch {
+  display: flex;
+  gap: 16rpx;
+}
+
+.mode-tab {
+  flex: 1;
+  padding: 20rpx 18rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  border: 4rpx solid #111111;
+  box-shadow: 4rpx 6rpx 0 #111111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.mode-tab.is-active {
+  background: #f7e018;
+}
+
+.mode-tab-title {
+  font-size: 29rpx;
+  font-weight: 900;
+  color: #111111;
+}
+
+.mode-tab-sub {
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #3f3f46;
+}
+
+.online-badge {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #f7e018;
+  border: 3rpx solid #111111;
+  font-size: 20rpx;
+  font-weight: 900;
+  color: #111111;
+}
+
+.online-name-row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.online-av-badge {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 22rpx;
+  background: #f7e018;
+  border: 4rpx solid #111111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42rpx;
+  flex-shrink: 0;
+}
+
+.av-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+
+.av-chip {
+  width: 66rpx;
+  height: 66rpx;
+  border-radius: 18rpx;
+  background: #fff9ee;
+  border: 3rpx solid #111111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+}
+
+.av-chip.is-active {
+  background: #f7e018;
+  box-shadow: 2rpx 3rpx 0 #111111;
+}
+
+.online-divider {
+  margin: 24rpx 0 18rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.online-divider-text {
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #52525b;
+  padding: 4rpx 18rpx;
+  border-radius: 999rpx;
+  background: #fff3d6;
+  border: 2rpx solid #111111;
+}
+
+.join-row {
+  display: flex;
+  gap: 14rpx;
+  align-items: center;
+}
+
+.join-input {
+  flex: 1;
+  height: 88rpx;
+}
+
+.join-btn {
+  width: 200rpx !important;
+  height: 88rpx;
+  font-size: 26rpx;
+}
+
+/* 4 位房间号大输入框 + 随机按钮 + 创建/加入双操作 */
+.code-entry-row {
+  display: flex;
+  gap: 14rpx;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.code-big-input {
+  flex: 1;
+  height: 100rpx;
+  text-align: center;
+  font-size: 40rpx;
+  font-weight: 900;
+  letter-spacing: 12rpx;
+  background: #fff9ee;
+}
+
+.code-rand-btn {
+  width: 176rpx !important;
+  height: 100rpx;
+  font-size: 25rpx;
+  background: #f7e018;
+}
+
+.room-action-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+}
+
+.step-num {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 999rpx;
+  background: #ff6a1a;
+  color: #ffffff;
+  border: 3rpx solid #111111;
+  font-size: 22rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2rpx;
+}
+
+.step-txt {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #27272a;
+  line-height: 1.5;
+}

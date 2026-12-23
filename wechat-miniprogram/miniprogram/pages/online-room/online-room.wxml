@@ -1,0 +1,366 @@
+<view class="page" wx:if="{{room}}">
+  <!-- ==================== 1. 大厅等待阶段 ==================== -->
+  <block wx:if="{{room.status === 'lobby'}}">
+    <view class="room-hero">
+      <view class="room-code-label">联机房间号（发给微信好友输入即可加入）</view>
+      <view class="room-code-num" bindtap="onCopyCode">{{room.roomCode}}</view>
+      <view class="room-share-row">
+        <button class="btn btn-primary btn-sm flex-1" open-type="share">💬 邀请微信群好友</button>
+        <button class="btn btn-secondary btn-sm" bindtap="onCopyCode">📋 复制房号</button>
+      </view>
+    </view>
+
+    <!-- 已入房玩家 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">👥 已入房玩家（{{room.players.length}} / 16）</text>
+        <button class="btn btn-ghost" bindtap="onOpenProfileModal">✏️ 改我的名字</button>
+      </view>
+      <view class="panel-hint" style="margin-bottom:14rpx;">
+        {{room.players.length < 3 ? '还差 ' + (3 - room.players.length) + ' 人即可发牌开局' : '人数已满足，房主随时可以发牌开局'}}
+      </view>
+      <view class="lobby-players">
+        <view class="lobby-player" wx:for="{{room.players}}" wx:key="openId">
+          <view class="lp-av">{{item.avatar}}</view>
+          <view class="lp-name">{{item.name}}</view>
+          <view class="lp-tag" wx:if="{{item.openId === room.hostOpenId}}">👑 房主</view>
+          <view class="lp-tag lp-tag--me" wx:elif="{{item.openId === myOpenId}}">我</view>
+          <view class="lp-tag lp-tag--seat" wx:else>{{item.seat}}号</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 房间玩法配置（房主可调，成员只读） -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">⚙️ 本局规则与词库</text>
+        <text class="panel-hint">{{isHost ? '房主可随时调整' : '由房主配置'}}</text>
+      </view>
+
+      <view class="roles-bar">
+        <view class="rb-item rb-civ">
+          <text class="rb-label">🛡️ 平民</text>
+          <text class="rb-num">{{lobbyCivilianCount}}</text>
+        </view>
+        <view class="rb-item rb-uc">
+          <text class="rb-label">🕵️ 卧底</text>
+          <view class="rb-ctrl">
+            <text class="rb-btn" wx:if="{{isHost}}" data-field="undercoverCount" data-delta="-1" bindtap="onAdjustOnlineRole">−</text>
+            <text class="rb-num">{{room.config.undercoverCount}}</text>
+            <text class="rb-btn" wx:if="{{isHost}}" data-field="undercoverCount" data-delta="1" bindtap="onAdjustOnlineRole">+</text>
+          </view>
+        </view>
+        <view class="rb-item rb-bl">
+          <text class="rb-label">🃏 白板</text>
+          <view class="rb-ctrl">
+            <text class="rb-btn" wx:if="{{isHost}}" data-field="blankCount" data-delta="-1" bindtap="onAdjustOnlineRole">−</text>
+            <text class="rb-num">{{room.config.blankCount}}</text>
+            <text class="rb-btn" wx:if="{{isHost}}" data-field="blankCount" data-delta="1" bindtap="onAdjustOnlineRole">+</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="cat-wrap" wx:if="{{isHost}}">
+        <view class="cat-head">
+          <text class="panel-hint">词库分类（不选则全 18 类随机）</text>
+          <text class="cat-clear" bindtap="onClearOnlineCategories" wx:if="{{selectedCatCount > 0}}">恢复全选</text>
+        </view>
+        <scroll-view scroll-x class="cat-scroll" enable-flex>
+          <view
+            wx:for="{{categoryChips}}"
+            wx:key="id"
+            class="cat-pill {{item.selected ? 'is-selected' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onToggleOnlineCategory"
+          >
+            {{item.icon}} {{item.name}}
+          </view>
+        </scroll-view>
+
+        <view class="online-switches">
+          <view class="os-row">
+            <text class="os-label">明身份模式（显示平民/卧底）</text>
+            <switch checked="{{room.config.showRoleOnCard}}" color="#ff6b4a" data-key="showRoleOnCard" bindchange="onOnlineSwitch" />
+          </view>
+          <view class="os-row">
+            <text class="os-label">淘汰时公布出局者身份</text>
+            <switch checked="{{room.config.revealRoleOnEliminate}}" color="#ff6b4a" data-key="revealRoleOnEliminate" bindchange="onOnlineSwitch" />
+          </view>
+          <view class="os-row">
+            <text class="os-label">白板出局猜词翻盘</text>
+            <switch checked="{{room.config.allowWhiteGuess}}" color="#ff6b4a" data-key="allowWhiteGuess" bindchange="onOnlineSwitch" />
+          </view>
+        </view>
+      </view>
+
+      <view class="panel-hint" wx:else style="margin-top:14rpx;">
+        {{room.config.showRoleOnCard ? '明身份模式' : '经典暗牌模式'}} · {{room.config.revealRoleOnEliminate ? '出局亮身份' : '出局保密身份'}} · {{room.config.allowWhiteGuess ? '白板可猜词翻盘' : '关闭白板猜词'}}
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-secondary" bindtap="onLeaveRoom">退出</button>
+      <button
+        class="btn btn-primary flex-1 {{room.players.length < 3 ? 'btn-disabled' : ''}}"
+        wx:if="{{isHost}}"
+        loading="{{actionLoading}}"
+        bindtap="onStartOnlineGame"
+      >
+        🃏 发牌开始游戏（{{room.players.length}}人）
+      </button>
+      <button class="btn btn-secondary flex-1 btn-disabled" wx:else>
+        ⏳ 等待房主开始游戏...
+      </button>
+    </view>
+  </block>
+
+  <!-- ==================== 2. 发言与全员暗投阶段 ==================== -->
+  <block wx:elif="{{room.status === 'playing'}}">
+    <view class="stat-row">
+      <view class="role-pill role-pill--blank">第 {{room.round}} 轮 · {{room.phase === 'voting' ? '全员暗投' : '轮流发言'}}</view>
+      <view class="stat-pill">👥 存活 <text class="stat-pill-strong">{{aliveCount}}/{{room.players.length}}</text></view>
+      <view class="stat-pill">🕵️ 尚存卧底/白板 <text class="stat-pill-strong">{{room.badAliveCount}}</text></view>
+      <view class="stat-pill">{{room.categoryIcon}} <text class="stat-pill-strong">{{room.categoryName}}</text></view>
+    </view>
+
+    <!-- 我的私密身份牌（仅本机可见，点击翻转隐藏防偷看） -->
+    <view class="my-card-box {{cardOpen ? 'is-open' : ''}}" bindtap="onToggleMyCard">
+      <view class="my-card-top">
+        <text class="my-card-label">🃏 我的秘密手牌（仅你可见）</text>
+        <text class="my-card-toggle">{{cardOpen ? '点击隐藏 🙈' : '点击翻开 👁️'}}</text>
+      </view>
+      <block wx:if="{{cardOpen && myCard}}">
+        <view class="my-card-main">
+          <view class="role-pill role-pill--{{myCard.role}}">{{myCard.roleIcon}} {{myCard.roleLabel}}</view>
+          <view class="my-card-word {{myCard.isBlank ? 'is-blank' : ''}}">
+            {{myCard.isBlank ? '白 板' : myCard.word}}
+          </view>
+          <view class="my-card-tip">{{myCard.tip}}</view>
+        </view>
+      </block>
+      <view class="my-card-hidden" wx:else>
+        <text>🔒 牌面已隐私遮挡，轻点即可翻开查看你的词语</text>
+      </view>
+    </view>
+
+    <!-- 平票 PK 横幅 -->
+    <view class="pk-box" wx:if="{{room.pkCandidateOpenIds.length > 0}}">
+      ⚔️ 平票 PK 中！请高亮玩家加时发言后再次投票。
+    </view>
+
+    <!-- 上轮亮票播报 -->
+    <view class="panel vote-report" wx:if="{{room.lastVoteSummary}}">
+      <view class="vr-title">
+        📢 第 {{room.lastVoteSummary.round}} 轮投票结果：{{room.lastVoteSummary.status === 'tie' ? '平票进入 PK！' : room.lastVoteSummary.eliminatedName + ' 出局（' + room.lastVoteSummary.eliminatedRoleLabel + '）'}}
+      </view>
+      <view class="vr-list">
+        <view class="vr-item" wx:for="{{room.lastVoteSummary.breakdown}}" wx:key="openId">
+          <text>{{item.avatar}} {{item.name}}（{{item.votes}}票）</text>
+          <text class="vr-voters">← {{item.votersText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 发言顺序条（发言阶段） -->
+    <view class="panel" wx:if="{{room.phase === 'speaking'}}">
+      <view class="panel-head" style="margin-bottom:14rpx;">
+        <text class="panel-title">🎙️ 当前发言：{{currentSpeakerName}}</text>
+        <button class="btn btn-ghost" wx:if="{{isHost || isMyTurnToSpeak}}" bindtap="onNextSpeaker">下一位 →</button>
+      </view>
+      <scroll-view scroll-x class="cat-scroll" enable-flex>
+        <view
+          wx:for="{{speakingList}}"
+          wx:key="openId"
+          class="cat-pill {{item.isCurrent ? 'is-selected' : ''}}"
+        >
+          {{index + 1}}. {{item.name}}
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 投票进度（投票阶段） -->
+    <view class="panel vote-hint-card" wx:if="{{room.phase === 'voting'}}">
+      <view class="panel-title">🗳️ 全员同时暗投（已投 {{votedCount}} / {{aliveCount}} 人）</view>
+      <view class="panel-hint" style="margin-top:8rpx;">
+        {{!amIAlive ? '你已出局，请等待存活玩家完成投票。' : haveIVoted ? '✅ 你已完成投票，等待其他玩家投票后将自动亮票结算！' : '请点击下方你怀疑的卧底/白板进行暗投（不可投给自己）。'}}
+      </view>
+    </view>
+
+    <!-- 全体玩家网格 -->
+    <view class="online-grid">
+      <view
+        wx:for="{{displayPlayers}}"
+        wx:key="openId"
+        class="op-card {{!item.alive ? 'is-out' : ''}} {{item.isPk ? 'is-pk' : ''}} {{item.canVoteTarget ? 'is-votable' : ''}}"
+        data-openid="{{item.openId}}"
+        data-name="{{item.name}}"
+        data-canvote="{{item.canVoteTarget}}"
+        bindtap="onTapOnlinePlayer"
+      >
+        <view class="op-top">
+          <view class="op-av">{{item.avatar}}</view>
+          <view class="op-meta">
+            <view class="op-seat">{{item.seat}}号 {{item.openId === myOpenId ? '(我)' : ''}}</view>
+            <view class="op-name">{{item.name}}</view>
+          </view>
+        </view>
+        <view class="op-foot">
+          <block wx:if="{{!item.alive}}">
+            <text class="role-pill role-pill--{{item.revealedRole || 'mystery'}}" style="padding:3rpx 12rpx;font-size:20rpx;">
+              {{item.revealedRoleLabel || '身份保密'}}
+            </text>
+            <text>第{{item.eliminatedRound}}轮出局</text>
+          </block>
+          <block wx:elif="{{room.phase === 'voting'}}">
+            <text style="color:{{item.hasVoted ? '#6ee7b7' : '#fcd34d'}};">{{item.hasVoted ? '✓ 已投票' : '思考中...'}}</text>
+            <text wx:if="{{item.canVoteTarget}}" style="color:#ffb09c;font-weight:700;">点 TA 投票</text>
+          </block>
+          <block wx:else>
+            <text style="color:{{item.hasViewed ? '#6ee7b7' : '#a5b0c7'}};">{{item.hasViewed ? '✓ 已看牌' : '未看牌'}}</text>
+            <text wx:if="{{item.isPk}}" style="color:#fde68a;font-weight:700;">⚔️ PK</text>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="footer-bar" wx:if="{{isHost}}">
+      <button class="btn btn-secondary" bindtap="onAbortReveal">🔓 提前揭晓</button>
+      <button
+        class="btn btn-primary flex-1"
+        wx:if="{{room.phase === 'speaking'}}"
+        loading="{{actionLoading}}"
+        bindtap="onStartVoting"
+      >
+        🗳️ 发起全员暗投
+      </button>
+      <button
+        class="btn btn-primary flex-1"
+        wx:else
+        loading="{{actionLoading}}"
+        bindtap="onForceSettleVotes"
+      >
+        ⚖️ 立即结算当前投票
+      </button>
+    </view>
+  </block>
+
+  <!-- ==================== 3. 白板猜词翻盘阶段 ==================== -->
+  <block wx:elif="{{room.status === 'white_guess'}}">
+    <view class="white-banner">
+      <view class="wb-emoji">🃏</view>
+      <view class="wb-title">{{room.pendingWhiteGuess.name}} 是白板！</view>
+      <view class="wb-desc">白板被投出前拥有 1 次猜平民词的机会，猜中即可直接绝地翻盘获胜！</view>
+    </view>
+
+    <!-- 白板本人输入框 -->
+    <view class="panel" wx:if="{{isPendingWhitePlayer && !room.pendingWhiteGuess.submitted}}">
+      <view class="panel-title" style="margin-bottom:16rpx;">🎯 请输入你猜测的平民词</view>
+      <input
+        class="field-input"
+        maxlength="20"
+        value="{{whiteGuessText}}"
+        bindinput="onWhiteGuessInput"
+        placeholder="输入词语，精确命中将自动判胜！"
+      />
+      <button class="btn btn-primary" style="margin-top:20rpx;" loading="{{actionLoading}}" bindtap="onSubmitWhiteGuess">
+        提交猜词
+      </button>
+    </view>
+
+    <!-- 等待或房主裁定 -->
+    <view class="panel" wx:else>
+      <view class="panel-title">
+        {{room.pendingWhiteGuess.submitted ? '白板猜测：「' + room.pendingWhiteGuess.guessedWord + '」' : '⏳ 等待白板提交猜词...'}}
+      </view>
+      <view class="panel-hint" style="margin-top:10rpx;">
+        {{room.pendingWhiteGuess.submitted ? '未能自动精确匹配，如属于同义词/错别字，可由房主最终裁定。' : '如果白板选择口头放弃猜词，房主也可直接裁定猜错继续游戏。'}}
+      </view>
+      <view class="modal-actions" style="margin-top:24rpx;" wx:if="{{isHost}}">
+        <button class="btn btn-success flex-1" data-ok="1" bindtap="onJudgeWhiteGuess">🎉 判猜对（白板胜）</button>
+        <button class="btn btn-danger flex-1" data-ok="0" bindtap="onJudgeWhiteGuess">❌ 判猜错继续</button>
+      </view>
+    </view>
+  </block>
+
+  <!-- ==================== 4. 终局复盘阶段 ==================== -->
+  <block wx:elif="{{room.status === 'finished' && room.revealedResult}}">
+    <view class="finish-hero finish-hero--{{room.revealedResult.winner}}">
+      <view class="wb-emoji">{{finishEmoji}}</view>
+      <view class="wb-title">{{room.revealedResult.winTitle}}</view>
+      <view class="wb-desc">{{room.revealedResult.winReason}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🔑 本局词语揭晓</text>
+        <text class="panel-hint">{{room.revealedResult.categoryIcon}} {{room.revealedResult.categoryName}}</text>
+      </view>
+      <view class="words-cmp">
+        <view class="wc-box wc-civ">
+          <view class="wc-label">🛡️ 平民词</view>
+          <view class="wc-val">{{room.revealedResult.civilianWord}}</view>
+        </view>
+        <view class="wc-box wc-uc">
+          <view class="wc-label">🕵️ 卧底词</view>
+          <view class="wc-val">{{room.revealedResult.undercoverWord}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🎭 全员身份大公开</text>
+      </view>
+      <view class="finish-roster">
+        <view class="fr-row" wx:for="{{room.revealedResult.playersWithRoles}}" wx:key="openId">
+          <view class="fr-left">
+            <view class="op-av">{{item.avatar}}</view>
+            <view>
+              <view class="op-name">{{item.seat}}号 · {{item.name}}</view>
+              <view class="op-seat">{{item.role === 'blank' ? '白板（无词）' : item.word}} · {{item.alive ? '存活至终局' : '第' + item.eliminatedRound + '轮出局'}}</view>
+            </view>
+          </view>
+          <view class="role-pill role-pill--{{item.role}}">{{item.roleIcon}} {{item.roleLabel}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-bar" wx:if="{{isHost}}">
+      <button class="btn btn-secondary flex-1" bindtap="onRestartLobby">🏠 回大厅换人</button>
+      <button class="btn btn-primary flex-2" loading="{{actionLoading}}" bindtap="onStartOnlineGame">🔄 直接再来一局</button>
+    </view>
+    <view class="footer-bar" wx:else>
+      <button class="btn btn-secondary flex-1" bindtap="onBackHome">返回首页</button>
+    </view>
+  </block>
+</view>
+
+<!-- 改我的联机名称弹窗 -->
+<view class="modal-mask" wx:if="{{showProfileModal}}" bindtap="onCloseProfileModal">
+  <view class="modal-card" catchtap="noop">
+    <view class="modal-title">✏️ 修改参加游戏的名称</view>
+    <input class="field-input" maxlength="12" value="{{editName}}" bindinput="onEditNameInput" placeholder="输入你的游戏昵称" />
+    <view class="av-strip">
+      <view
+        wx:for="{{avatars}}"
+        wx:key="*this"
+        class="av-chip {{editAvatar === item ? 'is-active' : ''}}"
+        data-avatar="{{item}}"
+        bindtap="onPickAvatar"
+      >
+        {{item}}
+      </view>
+    </view>
+    <view class="modal-actions">
+      <button class="btn btn-secondary flex-1" bindtap="onCloseProfileModal">取消</button>
+      <button class="btn btn-primary flex-1" bindtap="onSaveProfile">保存同步</button>
+    </view>
+  </view>
+</view>
+
+<!-- 加载中 -->
+<view class="loading-wrap" wx:if="{{!room}}">
+  <view class="loading-text">{{loadingText}}</view>
+  <button wx:if="{{loadError}}" class="btn btn-primary btn-sm" style="margin-top:24rpx;" bindtap="onRetryConnect">重新连接</button>
+</view>

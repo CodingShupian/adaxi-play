@@ -1,0 +1,326 @@
+<view class="page {{playMode === 'online' ? 'page--compact' : ''}}">
+  <!-- 顶部双模式切换：线下单屏 vs 线上联机 -->
+  <view class="mode-switch">
+    <view
+      class="mode-tab {{playMode === 'local' ? 'is-active' : ''}}"
+      data-mode="local"
+      bindtap="onSwitchPlayMode"
+    >
+      <text class="mode-tab-title">📱 线下单屏玩</text>
+      <text class="mode-tab-sub">一部手机轮流看牌</text>
+    </view>
+    <view
+      class="mode-tab {{playMode === 'online' ? 'is-active' : ''}}"
+      data-mode="online"
+      bindtap="onSwitchPlayMode"
+    >
+      <text class="mode-tab-title">🌐 线上联机玩</text>
+      <text class="mode-tab-sub">开房邀请好友各看各牌</text>
+    </view>
+  </view>
+
+  <!-- ==================== 模式一：线下单屏玩法 ==================== -->
+  <block wx:if="{{playMode === 'local'}}">
+  <!-- 人数与身份配比 -->
+  <view class="panel">
+    <view class="panel-head">
+      <text class="panel-title">👥 人数与身份配置</text>
+      <button class="btn btn-ghost" bindtap="onApplyRecommend">✨ 推荐配比</button>
+    </view>
+
+    <view class="count-row">
+      <view>
+        <view class="count-label">游戏总人数</view>
+        <view class="count-sub">支持 3 – 16 人同屏轮流看牌</view>
+      </view>
+      <view class="stepper">
+        <view class="step-btn {{config.playerCount <= 3 ? 'is-disabled' : ''}}" data-delta="-1" bindtap="onChangePlayerCount">−</view>
+        <text class="step-val">{{config.playerCount}}</text>
+        <view class="step-btn {{config.playerCount >= 16 ? 'is-disabled' : ''}}" data-delta="1" bindtap="onChangePlayerCount">+</view>
+      </view>
+    </view>
+
+    <view class="roles-grid">
+      <view class="role-box role-box--civilian">
+        <text class="role-title">🛡️ 平民</text>
+        <text class="role-num">{{civilianCount}}</text>
+        <text class="role-auto">自动补齐</text>
+      </view>
+
+      <view class="role-box role-box--undercover">
+        <text class="role-title">🕵️ 卧底</text>
+        <text class="role-num">{{config.undercoverCount}}</text>
+        <view class="mini-row">
+          <view class="mini-btn" data-field="undercoverCount" data-delta="-1" bindtap="onAdjustRole">−</view>
+          <view class="mini-btn" data-field="undercoverCount" data-delta="1" bindtap="onAdjustRole">+</view>
+        </view>
+      </view>
+
+      <view class="role-box role-box--blank">
+        <text class="role-title">🃏 白板</text>
+        <text class="role-num">{{config.blankCount}}</text>
+        <view class="mini-row">
+          <view class="mini-btn" data-field="blankCount" data-delta="-1" bindtap="onAdjustRole">−</view>
+          <view class="mini-btn" data-field="blankCount" data-delta="1" bindtap="onAdjustRole">+</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="err-tip" wx:if="{{!validation.valid}}">⚠️ {{validation.error}}</view>
+  </view>
+
+  <!-- 玩家名单 -->
+  <view class="panel">
+    <view class="panel-head">
+      <text class="panel-title">🎭 玩家名单</text>
+      <button class="btn btn-ghost" bindtap="onOpenNamesModal">✏️ 编辑昵称</button>
+    </view>
+    <view class="name-chips">
+      <view class="name-chip" wx:for="{{previewPlayers}}" wx:key="seat">
+        <text>{{item.avatar}} {{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 18 大分类词库选择 -->
+  <view class="panel">
+    <view class="panel-head">
+      <text class="panel-title">🗂️ 词库分类</text>
+      <view class="head-actions">
+        <button class="btn btn-ghost btn-ghost--white" bindtap="onGoWordbank">📚 管理词库</button>
+        <button class="btn btn-ghost" bindtap="onSelectAllCategories">
+          {{useAllCategories ? '✓ 全部分类' : '全选随机'}}
+        </button>
+      </view>
+    </view>
+    <view class="panel-hint" style="margin-bottom:18rpx;">
+      {{useAllCategories ? '当前从全部 ' + categories.length + ' 个分类（' + candidateCount + '组词）随机出题' : '已选 ' + selectedCount + ' 个分类，共 ' + candidateCount + ' 组候选词'}}
+    </view>
+    <view class="cat-grid">
+      <view
+        wx:for="{{categories}}"
+        wx:key="id"
+        class="cat-chip {{item.selected ? 'is-selected' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onToggleCategory"
+      >
+        <view class="cat-top">
+          <text class="cat-icon">{{item.icon}}</text>
+          <text class="cat-count">{{item.count}}词</text>
+        </view>
+        <text class="cat-name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 规则设置 -->
+  <view class="panel">
+    <view class="panel-head">
+      <text class="panel-title">⚙️ 玩法规则</text>
+    </view>
+
+    <view class="rule-block">
+      <view class="rule-label">翻卡看牌模式</view>
+      <view class="segmented">
+        <view class="segmented-item {{!config.showRoleOnCard ? 'is-active' : ''}}" data-open="0" bindtap="onSetRoleMode">
+          经典暗牌（推荐）
+        </view>
+        <view class="segmented-item {{config.showRoleOnCard ? 'is-active' : ''}}" data-open="1" bindtap="onSetRoleMode">
+          明身份模式
+        </view>
+      </view>
+      <view class="panel-hint" style="margin-top:10rpx;">
+        {{config.showRoleOnCard ? '翻卡同时显示身份（平民/卧底/白板）与词语，适合新手局。' : '平民与卧底仅见词语、不知自己身份；白板可见「白板」身份，体验最原汁原味！'}}
+      </view>
+    </view>
+
+    <view class="rule-block">
+      <view class="rule-label">单人发言参考倒计时</view>
+      <view class="segmented">
+        <view
+          wx:for="{{speakOptions}}"
+          wx:key="value"
+          class="segmented-item {{config.speakSeconds === item.value ? 'is-active' : ''}}"
+          data-sec="{{item.value}}"
+          bindtap="onSetSpeakSeconds"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+
+    <view class="switch-row">
+      <view>
+        <view class="switch-title">淘汰时公布出局者身份</view>
+        <view class="switch-desc">关闭后出局不亮身份，推理更烧脑</view>
+      </view>
+      <switch checked="{{config.revealRoleOnEliminate}}" color="#ff6b4a" data-key="revealRoleOnEliminate" bindchange="onSwitchChange" />
+    </view>
+
+    <view class="switch-row">
+      <view>
+        <view class="switch-title">白板出局猜词翻盘</view>
+        <view class="switch-desc">白板被投出时可猜一次平民词直接获胜</view>
+      </view>
+      <switch checked="{{config.allowWhiteGuess}}" color="#ff6b4a" data-key="allowWhiteGuess" bindchange="onSwitchChange" />
+    </view>
+
+    <view class="switch-row">
+      <view>
+        <view class="switch-title">首轮避免白板第一位发言</view>
+        <view class="switch-desc">防止白板开局零信息时第一个发言太尴尬</view>
+      </view>
+      <switch checked="{{config.avoidBlankFirstSpeaker}}" color="#ff6b4a" data-key="avoidBlankFirstSpeaker" bindchange="onSwitchChange" />
+    </view>
+  </view>
+
+  <!-- 底部开始发牌 -->
+  <view class="footer-bar">
+    <button
+      class="btn btn-primary flex-1 {{(!validation.valid || candidateCount === 0) ? 'btn-disabled' : ''}}"
+      bindtap="onStartGame"
+    >
+      🃏 开始发牌（{{config.playerCount}}人局）
+    </button>
+  </view>
+  </block>
+
+  <!-- ==================== 模式二：线上联机玩法 ==================== -->
+  <block wx:else>
+    <!-- 联机身份设置（直接输入昵称 + 选头像） -->
+    <view class="panel">
+      <view class="panel-head" style="margin-bottom:14rpx;">
+        <text class="panel-title">🎭 设置参加游戏的名称</text>
+        <text class="online-badge">进房显示</text>
+      </view>
+      <view class="online-name-row">
+        <view class="online-av-badge">{{profile.avatar}}</view>
+        <input
+          class="field-input flex-1"
+          maxlength="12"
+          value="{{profile.name}}"
+          bindinput="onProfileNameInput"
+          placeholder="输入你的游戏昵称"
+        />
+      </view>
+      <view class="av-strip">
+        <view
+          wx:for="{{avatars}}"
+          wx:key="*this"
+          class="av-chip {{profile.avatar === item ? 'is-active' : ''}}"
+          data-avatar="{{item}}"
+          bindtap="onPickProfileAvatar"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+
+    <!-- 输入 4 位房间号 → 创建房间 或 加入房间 -->
+    <view class="panel online-panel">
+      <view class="panel-head">
+        <text class="panel-title">🔢 输入 4 位房间号</text>
+        <text class="online-badge">各自看牌防作弊</text>
+      </view>
+      <view class="panel-hint" style="margin-bottom:18rpx;">
+        随便输入 4 位数字（如 6688）即可直接创建专属房间，或输入好友报给你的 4 位房号直接加入！留空点创建将自动随机分配。
+      </view>
+
+      <view class="code-entry-row">
+        <input
+          class="field-input code-big-input"
+          type="number"
+          maxlength="4"
+          value="{{roomCodeInput}}"
+          bindinput="onRoomCodeInput"
+          placeholder="4位数字"
+        />
+        <button class="btn code-rand-btn" bindtap="onRandomRoomCode">🎲 随机</button>
+      </view>
+
+      <view class="room-action-row">
+        <button class="btn btn-primary flex-1" loading="{{creatingRoom}}" bindtap="onCreateOnlineRoom">
+          🏠 创建房间
+        </button>
+        <button class="btn btn-secondary flex-1" loading="{{joiningRoom}}" bindtap="onJoinOnlineRoom">
+          🚪 加入房间
+        </button>
+      </view>
+    </view>
+
+    <!-- 联机玩法说明 -->
+    <view class="panel">
+      <view class="panel-head" style="margin-bottom:14rpx;">
+        <text class="panel-title">💡 线上联机 3 步开玩</text>
+      </view>
+      <view class="step-list">
+        <view class="step-item">
+          <text class="step-num">1</text>
+          <text class="step-txt">设好你的游戏名称，输入任意 4 位房间号后点「创建房间」立即进入等待大厅。</text>
+        </view>
+        <view class="step-item">
+          <text class="step-num">2</text>
+          <text class="step-txt">把 4 位房间号告诉朋友（或点房间内转发微信群），朋友输入同一房号点「加入房间」。</text>
+        </view>
+        <view class="step-item">
+          <text class="step-num">3</text>
+          <text class="step-txt">人齐后房主点发牌，每人手机私密看词、全员同时暗投自动结算胜负！</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 联机昵称与头像弹窗 -->
+  <view class="modal-mask" wx:if="{{showProfileModal}}" bindtap="onCloseProfile">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">🎭 设置联机昵称与头像</view>
+      <view class="modal-desc">多人联机进房时将展示此昵称和头像，可随时修改。</view>
+      <input
+        class="field-input"
+        maxlength="12"
+        value="{{editName}}"
+        bindinput="onEditProfileNameInput"
+        placeholder="输入你的昵称"
+      />
+      <view class="avatar-grid">
+        <view
+          wx:for="{{avatars}}"
+          wx:key="*this"
+          class="avatar-item {{editAvatar === item ? 'is-active' : ''}}"
+          data-avatar="{{item}}"
+          bindtap="onPickProfileAvatar"
+        >
+          {{item}}
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button class="btn btn-secondary flex-1" bindtap="onCloseProfile">取消</button>
+        <button class="btn btn-primary flex-1" bindtap="onSaveProfile">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 编辑昵称弹窗 -->
+  <view class="modal-mask" wx:if="{{showNamesModal}}" bindtap="onCloseNamesModal">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">✏️ 自定义玩家昵称</view>
+      <scroll-view scroll-y class="names-scroll">
+        <view class="name-edit-row" wx:for="{{editingNames}}" wx:key="index">
+          <text class="name-edit-av">{{item.avatar}}</text>
+          <input
+            class="field-input flex-1"
+            maxlength="12"
+            value="{{item.name}}"
+            data-idx="{{index}}"
+            bindinput="onEditNameItem"
+            placeholder="{{index + 1}}号玩家"
+          />
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button class="btn btn-secondary flex-1" bindtap="onResetNames">恢复默认</button>
+        <button class="btn btn-primary flex-1" bindtap="onSaveNames">保存</button>
+      </view>
+    </view>
+  </view>
+</view>

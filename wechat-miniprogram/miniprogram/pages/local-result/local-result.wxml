@@ -1,0 +1,62 @@
+<view class="page">
+  <!-- 胜负横幅 -->
+  <view class="winner-hero winner-hero--{{winnerClass}}">
+    <view class="winner-emoji">{{winnerEmoji}}</view>
+    <view class="winner-title">{{winTitle}}</view>
+    <view class="winner-reason">{{winReason}}</view>
+  </view>
+
+  <!-- 词语揭晓 -->
+  <view class="panel">
+    <view class="panel-head">
+      <text class="panel-title">🔑 本局词语揭晓</text>
+      <text class="panel-hint">{{categoryIcon}} {{categoryName}}</text>
+    </view>
+    <view class="words-row">
+      <view class="word-box word-box--civilian">
+        <view class="word-label">🛡️ 平民词</view>
+        <view class="word-val">{{civilianWord}}</view>
+      </view>
+      <view class="word-box word-box--undercover">
+        <view class="word-label">🕵️ 卧底词</view>
+        <view class="word-val">{{undercoverWord}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 全员身份复盘 -->
+  <view class="panel">
+    <view class="panel-head">
+      <text class="panel-title">🎭 全员身份一览</text>
+      <text class="panel-hint">共 {{rounds}} 轮</text>
+    </view>
+    <view class="roster">
+      <view class="roster-row" wx:for="{{roster}}" wx:key="id">
+        <view class="roster-left">
+          <view class="roster-av">{{item.avatar}}</view>
+          <view>
+            <view class="roster-name">{{item.seat}}号 · {{item.name}}</view>
+            <view class="roster-sub">{{item.wordLabel}} · {{item.statusLabel}}</view>
+          </view>
+        </view>
+        <view class="role-pill role-pill--{{item.role}}">{{item.roleIcon}} {{item.roleLabel}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 回合日志 -->
+  <view class="panel" wx:if="{{logs.length > 0}}">
+    <view class="panel-head">
+      <text class="panel-title">📜 进程回顾</text>
+    </view>
+    <view class="logs">
+      <view class="log-item" wx:for="{{logs}}" wx:key="index">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="footer-bar">
+    <button class="btn btn-secondary flex-1" bindtap="onBackSetup">⚙️ 调整设置</button>
+    <button class="btn btn-primary flex-2" bindtap="onPlayAgain">🔄 原班人马再来一局</button>
+  </view>
+</view>

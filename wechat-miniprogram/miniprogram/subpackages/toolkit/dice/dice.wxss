@@ -1,0 +1,177 @@
+.dice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dh-title {
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.dh-sub {
+  font-size: 21rpx;
+  color: #71717a;
+  margin-top: 4rpx;
+}
+
+.count-row {
+  display: flex;
+  gap: 12rpx;
+}
+
+.c-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 16rpx;
+  background: #f4f4f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+@keyframes shakeCup {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-18rpx, -8rpx) rotate(-5deg); }
+  40% { transform: translate(18rpx, 6rpx) rotate(5deg); }
+  60% { transform: translate(-14rpx, 8rpx) rotate(-4deg); }
+  80% { transform: translate(14rpx, -6rpx) rotate(4deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.cup-stage {
+  position: relative;
+  height: 540rpx;
+  border-radius: 40rpx;
+  background: radial-gradient(circle at 50% 50%, #14532d 0%, #092e18 100%);
+  border: 6rpx solid rgba(245, 158, 11, 0.45);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36rpx;
+}
+
+.cup-stage.is-shaking {
+  animation: shakeCup 0.42s ease-in-out;
+}
+
+.dice-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 28rpx;
+  max-width: 520rpx;
+}
+
+.die-face {
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 26rpx;
+  background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
+  box-shadow: 0 12rpx 24rpx rgba(0, 0, 0, 0.42);
+  padding: 18rpx;
+}
+
+.pip-grid {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.pip {
+  width: 33.33%;
+  height: 33.33%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pip::after {
+  content: '';
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.pip.is-on::after {
+  background: #0f172a;
+}
+
+.pip.is-on.is-red::after {
+  background: #dc2626;
+}
+
+.cup-lid {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(160deg, #fff5eb 0%, #ffe4d6 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  z-index: 5;
+}
+
+.cup-lid.is-peek {
+  transform: translateY(-76%);
+}
+
+.cup-lid.is-open {
+  transform: translateY(-105%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lid-emblem {
+  font-size: 96rpx;
+}
+
+.lid-text {
+  font-size: 32rpx;
+  font-weight: 900;
+  color: #d97706;
+}
+
+.lid-sub {
+  font-size: 23rpx;
+  color: #71717a;
+}
+
+.summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+}
+
+.sb-total {
+  font-size: 28rpx;
+  font-weight: 900;
+  color: #d97706;
+}
+
+.sb-detail {
+  font-size: 23rpx;
+  color: #52525b;
+}
+
+.sb-hidden {
+  font-size: 24rpx;
+  color: #71717a;
+}
+
+.dice-actions {
+  display: flex;
+  gap: 16rpx;
+}

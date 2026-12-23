@@ -1,0 +1,534 @@
+<view class="page">
+  <!-- 加载态 -->
+  <view class="panel loading-box" wx:if="{{!room}}">
+    <view class="loading-emoji">{{gameIcon}}</view>
+    <view class="panel-title">{{loadingText}}</view>
+  </view>
+
+  <block wx:else>
+    <!-- 顶部房间号横幅（全程显示） -->
+    <view class="room-banner">
+      <view>
+        <view class="rb-label">{{gameIcon}} {{gameName}} · 联机房间号</view>
+        <view class="rb-code">{{room.roomCode}}</view>
+      </view>
+      <view class="rb-actions">
+        <button class="btn btn-ghost" bindtap="onCopyCode">📋 复制</button>
+        <button class="btn btn-ghost btn-ghost--orange" open-type="share">📤 邀请好友</button>
+      </view>
+    </view>
+
+    <!-- ==================== 1. 大厅等待阶段 ==================== -->
+    <block wx:if="{{room.status === 'lobby'}}">
+      <!-- 玩家列表 + 改昵称入口 -->
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-title">👥 已入房玩家（{{room.players.length}} 人）</text>
+          <button class="btn btn-ghost" bindtap="onOpenProfileModal">✏️ 改我的名字</button>
+        </view>
+        <view class="player-grid">
+          <view class="p-tile {{item.openId === myOpenId ? 'is-me' : ''}}" wx:for="{{room.players}}" wx:key="openId">
+            <view class="pt-seat">{{item.seat}}号{{item.openId === room.hostOpenId ? ' 👑' : ''}}</view>
+            <view class="pt-av">{{item.avatar}}</view>
+            <view class="pt-name">{{item.name}}</view>
+          </view>
+        </view>
+        <view class="panel-hint" style="margin-top:16rpx;">
+          让好友在「{{gameName}} → 线上联机玩」输入房间号 <text class="hl">{{room.roomCode}}</text>，或直接点右上角「邀请好友」转发微信群！
+        </view>
+      </view>
+
+      <!-- 狼人杀大厅板子配置 -->
+      <view class="panel" wx:if="{{game === 'werewolf'}}">
+        <view class="panel-head">
+          <text class="panel-title">🐺 狼人杀板子（{{wwRoleSummary.total}} / {{room.players.length}}人）</text>
+          <button class="btn btn-ghost" wx:if="{{isHost}}" bindtap="onWwAutoRoles">✨ 按人数配板</button>
+        </view>
+        <view class="panel-hint" style="margin-bottom:16rpx;">
+          狼 {{wwRoleSummary.wolfTotal}} · 神 {{wwRoleSummary.godTotal}} · 民 {{wwRoleSummary.villagerTotal}}（至少 4 人开局）
+        </view>
+        <view class="role-list">
+          <view class="role-row" wx:for="{{wwRoleDefs}}" wx:key="id">
+            <text class="rr-label">{{item.icon}} {{item.name}}</text>
+            <view class="stepper" wx:if="{{isHost}}">
+              <view class="step-btn" data-id="{{item.id}}" data-delta="-1" bindtap="onWwAdjustRole">−</view>
+              <text class="step-val">{{room.config.roleCounts[item.id] || 0}}</text>
+              <view class="step-btn" data-id="{{item.id}}" data-delta="1" bindtap="onWwAdjustRole">+</view>
+            </view>
+            <text class="step-val" wx:else>{{room.config.roleCounts[item.id] || 0}} 人</text>
+          </view>
+        </view>
+        <view class="segmented" style="margin-top:18rpx;" wx:if="{{isHost}}">
+          <view class="segmented-item {{room.config.winRule !== 'all' ? 'is-active' : ''}}" data-rule="side" bindtap="onWwSetWinRule">屠边（标准）</view>
+          <view class="segmented-item {{room.config.winRule === 'all' ? 'is-active' : ''}}" data-rule="all" bindtap="onWwSetWinRule">屠城</view>
+        </view>
+      </view>
+
+      <!-- 间谍危机大厅配置 -->
+      <view class="panel" wx:if="{{game === 'spyfall'}}">
+        <view class="panel-head">
+          <text class="panel-title">🗺️ 间谍危机设置</text>
+          <text class="panel-hint">至少 3 人开局</text>
+        </view>
+        <view class="role-row">
+          <text class="rr-label">🕵️ 间谍人数</text>
+          <view class="stepper" wx:if="{{isHost}}">
+            <view class="step-btn" data-delta="-1" bindtap="onSfAdjustSpy">−</view>
+            <text class="step-val">{{room.config.spyCount || 1}}</text>
+            <view class="step-btn" data-delta="1" bindtap="onSfAdjustSpy">+</view>
+          </view>
+          <text class="step-val" wx:else>{{room.config.spyCount || 1}} 人</text>
+        </view>
+        <view class="panel-hint" style="margin-top:14rpx;">
+          发牌后每人自己在手机上查看「秘密地点 + 专属职业」，间谍看不到地点，30 大地点随机抽选！
+        </view>
+      </view>
+
+      <!-- 阿瓦隆大厅配置预览 -->
+      <view class="panel" wx:if="{{game === 'avalon'}}">
+        <view class="panel-head">
+          <text class="panel-title">⚔️ 阿瓦隆配置预览</text>
+          <text class="panel-hint">需 5 – 10 人</text>
+        </view>
+        <view class="panel-hint" wx:if="{{avPreview}}">
+          当前 {{room.players.length}} 人局自动分配：蓝方 {{avPreview.goodText}} ｜ 红方 {{avPreview.evilText}}。开局后系统自动给每位玩家私发「身份 + 夜晚视野情报」！
+        </view>
+        <view class="panel-hint" wx:else>
+          当前 {{room.players.length}} 人，满 5 人后将自动展示蓝红双方角色配比并可发牌开局！
+        </view>
+      </view>
+
+      <view class="footer-bar">
+        <button class="btn btn-secondary" bindtap="onLeaveRoom">退出</button>
+        <button
+          wx:if="{{isHost}}"
+          class="btn btn-primary flex-1 {{!canStartGame ? 'btn-disabled' : ''}}"
+          loading="{{actionLoading}}"
+          bindtap="onStartGame"
+        >
+          {{canStartGame ? ('🃏 开始发牌（' + room.players.length + '人）') : startBlockedText}}
+        </button>
+        <button wx:else class="btn btn-secondary flex-1 btn-disabled">⏳ 等待房主发牌开局...</button>
+      </view>
+    </block>
+
+    <!-- ==================== 2. 游戏进行中 ==================== -->
+    <block wx:elif="{{room.status === 'playing'}}">
+      <!-- 顶部私密身份牌抽屉（所有 3 款游戏通用，服务端 OPENID 严格隔离） -->
+      <view class="secret-card {{cardOpen ? 'is-open' : ''}}" bindtap="onToggleMyCard">
+        <block wx:if="{{!cardOpen}}">
+          <view class="sc-top">
+            <text class="sc-badge">🔒 我的私密底牌 · 点击翻看</text>
+            <text class="sc-seen">已看牌 {{viewedCount}}/{{room.players.length}}</text>
+          </view>
+          <view class="sc-cta">👆 点击偷看你的身份（松手后再点隐藏）</view>
+        </block>
+
+        <block wx:else>
+          <!-- 狼人杀手牌 -->
+          <block wx:if="{{game === 'werewolf' && myCard}}">
+            <view class="sc-top">
+              <text class="sc-badge">🐺 我的狼人杀身份</text>
+              <text class="sc-seen">点击收起</text>
+            </view>
+            <view class="sc-big">{{myCard.roleIcon}} {{myCard.roleName}}</view>
+            <view class="role-pill {{myCard.camp === 'wolf' ? 'role-pill--undercover' : myCard.camp === 'god' ? 'role-pill--blank' : 'role-pill--civilian'}}">
+              {{myCard.camp === 'wolf' ? '🐺 狼人阵营' : myCard.camp === 'god' ? '✨ 神职阵营' : '🛡️ 平民阵营'}}
+            </view>
+            <view class="sc-tip">{{myCard.tip}}</view>
+            <view class="sc-mates" wx:if="{{myCard.teammates && myCard.teammates.length > 0}}">
+              🐺 你的狼队友：{{myWolfMatesText}}
+            </view>
+          </block>
+
+          <!-- 间谍危机手牌 -->
+          <block wx:elif="{{game === 'spyfall' && myCard}}">
+            <view class="sc-top">
+              <text class="sc-badge">🗺️ 我的秘密地点卡</text>
+              <text class="sc-seen">点击收起</text>
+            </view>
+            <block wx:if="{{myCard.isSpy}}">
+              <view class="sc-big">🕵️ 你是间谍！</view>
+              <view class="sc-tip">你不知道秘密地点！仔细听大家互相提问，伪装自己并伺机抢猜地点！</view>
+            </block>
+            <block wx:else>
+              <view class="sc-big">{{myCard.locationIcon}} {{myCard.locationName}}</view>
+              <view class="role-pill role-pill--civilian">职业：{{myCard.role}}</view>
+              <view class="sc-tip">用贴合职业的口吻提问和回答，找出不知道地点的间谍！</view>
+            </block>
+          </block>
+
+          <!-- 阿瓦隆手牌 -->
+          <block wx:elif="{{game === 'avalon' && myCard}}">
+            <view class="sc-top">
+              <text class="sc-badge">⚔️ 我的阿瓦隆身份与视野</text>
+              <text class="sc-seen">点击收起</text>
+            </view>
+            <view class="sc-big">{{myCard.icon}} {{myCard.roleName}}</view>
+            <view class="role-pill {{myCard.camp === 'good' ? 'role-pill--civilian' : 'role-pill--undercover'}}">
+              {{myCard.camp === 'good' ? '🛡️ 蓝方（正义）' : '🗡️ 红方（邪恶）'}}
+            </view>
+            <view class="sc-mates">👁️ {{myCard.visionText}}</view>
+          </block>
+        </block>
+      </view>
+
+      <!-- ===== 2A. 狼人杀对局台 ===== -->
+      <block wx:if="{{game === 'werewolf'}}">
+        <!-- 夜晚阶段 -->
+        <block wx:if="{{room.phase === 'night'}}">
+          <view class="panel night-box">
+            <view class="panel-head">
+              <text class="panel-title">🌙 第 {{room.day}} 夜 · {{wwNightStepTitle}}</text>
+              <text class="b-tag-dark">行动中</text>
+            </view>
+            <view class="panel-hint">{{wwNightStepDesc}}</view>
+
+            <!-- 女巫专属操作 -->
+            <block wx:if="{{wwNightInfo.canAct && room.currentNightRole === 'witch'}}">
+              <view class="witch-tip">
+                {{wwNightInfo.killedSeat ? ('昨晚被狼人袭击的是：' + wwNightInfo.killedSeat + '号 ' + wwNightInfo.killedName) : '昨晚狼人空刀，无人被袭'}}
+              </view>
+              <view class="btn-row" style="margin-top:16rpx;">
+                <button
+                  class="btn btn-success btn-sm flex-1 {{(!wwNightInfo.witchHasSave || !wwNightInfo.killedSeat) ? 'btn-disabled' : ''}}"
+                  bindtap="onWwWitchSave"
+                >
+                  💚 用解药救人
+                </button>
+                <button class="btn btn-secondary btn-sm flex-1" bindtap="onWwNightSkip">⏭️ 本夜不用药</button>
+              </view>
+              <view class="panel-hint" style="margin-top:14rpx;" wx:if="{{wwNightInfo.witchHasPoison}}">
+                若使用毒药，请点选下方任意存活玩家后点「💀 确认毒杀」：
+              </view>
+            </block>
+
+            <!-- 对应角色本人点选目标 -->
+            <view class="player-grid" style="margin-top:18rpx;" wx:if="{{wwNightInfo.canAct}}">
+              <view
+                wx:for="{{room.players}}"
+                wx:key="openId"
+                class="p-tile {{!item.alive ? 'is-dead' : ''}} {{selectedTargetOpenId === item.openId ? 'is-picked' : ''}}"
+                data-openid="{{item.openId}}"
+                bindtap="onPickTarget"
+              >
+                <view class="pt-seat">{{item.seat}}号</view>
+                <view class="pt-av">{{item.avatar}}</view>
+                <view class="pt-name">{{item.name}}</view>
+                <view class="pt-tag">{{item.alive ? '存活' : '出局'}}</view>
+              </view>
+            </view>
+
+            <view class="wait-box" wx:else>
+              ⏳ 请闭眼等待「{{wwNightStepTitle}}」完成行动...
+            </view>
+          </view>
+
+          <view class="footer-bar">
+            <button wx:if="{{isHost}}" class="btn btn-secondary" bindtap="onWwHostSkipNight">房主跳过</button>
+            <button
+              wx:if="{{wwNightInfo.canAct}}"
+              class="btn btn-primary flex-1"
+              loading="{{actionLoading}}"
+              bindtap="onWwSubmitNightAction"
+            >
+              {{room.currentNightRole === 'witch' ? '💀 确认使用毒药' : '✅ 确认夜晚行动'}}
+            </button>
+            <button wx:elif="{{isHost}}" class="btn btn-danger flex-1" bindtap="onAbortReveal">🔓 提前亮牌</button>
+            <button wx:else class="btn btn-secondary flex-1 btn-disabled">🌙 夜晚闭眼中...</button>
+          </view>
+        </block>
+
+        <!-- 白天讨论 & 投票阶段 -->
+        <block wx:else>
+          <view class="panel day-box">
+            <view class="panel-head">
+              <text class="panel-title">☀️ 第 {{room.day}} 天 · {{room.phase === 'voting' ? '全员暗投放逐中' : '白天讨论阶段'}}</text>
+              <text class="panel-hint" wx:if="{{room.phase === 'voting'}}">已投 {{votedCount}}/{{aliveCount}}</text>
+            </view>
+            <view class="dawn-msg">{{room.dawnMessage || '天亮了，请大家依次发言！'}}</view>
+            <view class="hunter-msg" wx:if="{{room.hunterAlert}}">{{room.hunterAlert}}</view>
+            <view class="vote-res" wx:if="{{room.lastVoteSummary}}">
+              <text wx:if="{{room.lastVoteSummary.status === 'tie'}}">⚖️ 上轮投票平票：{{wwTiedText}}</text>
+              <text wx:else>🗳️ 已投票放逐：{{room.lastVoteSummary.eliminatedName}}（{{room.lastVoteSummary.maxVotes}}票）</text>
+            </view>
+          </view>
+
+          <view class="panel">
+            <view class="panel-head">
+              <text class="panel-title">{{room.phase === 'voting' ? '👇 点击你怀疑的玩家投票（暗投）' : '👥 场上玩家状态'}}</text>
+            </view>
+            <view class="player-grid">
+              <view
+                wx:for="{{displayPlayers}}"
+                wx:key="openId"
+                class="p-tile {{!item.alive ? 'is-dead' : ''}} {{item.canVoteTarget ? 'is-votable' : ''}}"
+                data-openid="{{item.openId}}"
+                data-name="{{item.name}}"
+                data-canvote="{{item.canVoteTarget ? 1 : 0}}"
+                bindtap="onWwTapVotePlayer"
+              >
+                <view class="pt-seat">{{item.seat}}号</view>
+                <view class="pt-av">{{item.avatar}}</view>
+                <view class="pt-name">{{item.name}}</view>
+                <view class="pt-tag">{{!item.alive ? item.deathReason : (room.phase === 'voting' ? (item.hasVoted ? '✓ 已投票' : '思考中') : '● 存活')}}</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="footer-bar">
+            <block wx:if="{{isHost}}">
+              <button wx:if="{{room.phase === 'day'}}" class="btn btn-primary flex-1" bindtap="onWwStartVoting">🗳️ 开启暗投放逐</button>
+              <button wx:if="{{room.phase === 'voting'}}" class="btn btn-primary flex-1" bindtap="onWwForceSettle">⚡ 立即结算投票</button>
+              <button class="btn btn-secondary" bindtap="onWwNextNight">🌙 入夜</button>
+              <button class="btn btn-danger" bindtap="onAbortReveal">🔓</button>
+            </block>
+            <block wx:else>
+              <button class="btn btn-secondary flex-1 btn-disabled">
+                {{room.phase === 'voting' ? (haveIVoted ? '✅ 你已投票，等待其他人' : '👆 请点击上方玩家投票') : '💬 白天自由讨论中，等待房主开启投票'}}
+              </button>
+            </block>
+          </view>
+        </block>
+      </block>
+
+      <!-- ===== 2B. 间谍危机对局台 ===== -->
+      <block wx:elif="{{game === 'spyfall'}}">
+        <view class="panel">
+          <view class="panel-head">
+            <text class="panel-title">💬 轮流问答 · 由 {{room.firstQuestioner}} 先发问</text>
+          </view>
+          <view class="panel-hint">
+            点下方候选地点可划掉排除（仅自己手机可见，方便笔记推理）。
+          </view>
+          <view class="loc-grid" style="margin-top:16rpx;">
+            <view
+              wx:for="{{sfLocations}}"
+              wx:key="id"
+              class="loc-chip {{item.crossed ? 'is-crossed' : ''}}"
+              data-id="{{item.id}}"
+              bindtap="onSfCrossLocation"
+            >
+              {{item.icon}} {{item.name}}
+            </view>
+          </view>
+        </view>
+
+        <view class="footer-bar">
+          <button class="btn btn-secondary flex-1" bindtap="onSfOpenGuess">🕵️ 间谍抢猜地点</button>
+          <button wx:if="{{isHost}}" class="btn btn-primary flex-1" bindtap="onSfOpenAccuse">🚨 房主指认间谍</button>
+        </view>
+      </block>
+
+      <!-- ===== 2C. 阿瓦隆对局台 ===== -->
+      <block wx:elif="{{game === 'avalon'}}">
+        <!-- 5 轮任务计分板 -->
+        <view class="panel">
+          <view class="panel-head" style="margin-bottom:14rpx;">
+            <text class="panel-title">🛡️ 蓝方 {{room.goodWins}} : {{room.evilWins}} 红方 🗡️</text>
+            <text class="panel-hint">第 {{room.questIndex + 1}} / 5 轮</text>
+          </view>
+          <view class="quest-track">
+            <view
+              wx:for="{{room.quests}}"
+              wx:key="idx"
+              class="qt-node {{item.status === 'good' ? 'is-good' : item.status === 'evil' ? 'is-evil' : index === room.questIndex ? 'is-current' : ''}}"
+            >
+              <text class="qt-num">{{item.size}}人</text>
+              <text class="qt-sub">{{item.status === 'good' ? '✓' : item.status === 'evil' ? '✕' : item.twoFails ? '2败' : 'R' + (index + 1)}}</text>
+            </view>
+          </view>
+          <view class="vote-res" wx:if="{{room.lastQuestSummary}}">
+            第 {{room.lastQuestSummary.round}} 轮任务{{room.lastQuestSummary.failed ? '❌ 失败' : '✅ 成功'}}（出现 {{room.lastQuestSummary.failCount}} 张失败票）
+          </view>
+        </view>
+
+        <!-- 组队阶段 -->
+        <block wx:if="{{room.phase === 'team'}}">
+          <view class="panel">
+            <view class="panel-head">
+              <text class="panel-title">👑 本轮队长：{{avLeaderName}}</text>
+              <button wx:if="{{avCanLead}}" class="btn btn-ghost" bindtap="onAvNextLeader">换下位队长</button>
+            </view>
+            <view class="panel-hint" style="margin-bottom:16rpx;">
+              需挑选 {{avReqSize}} 名队员出征（已选 {{room.selectedOpenIds.length}} / {{avReqSize}}）
+            </view>
+            <view class="player-grid">
+              <view
+                wx:for="{{displayPlayers}}"
+                wx:key="openId"
+                class="p-tile {{item.isSelected ? 'is-picked' : ''}}"
+                data-openid="{{item.openId}}"
+                bindtap="onAvToggleTeam"
+              >
+                <view class="pt-seat">{{item.seat}}号{{item.seat === room.leaderSeat ? ' 👑' : ''}}</view>
+                <view class="pt-av">{{item.avatar}}</view>
+                <view class="pt-name">{{item.name}}</view>
+                <view class="pt-tag">{{item.isSelected ? '✓ 已入选' : '待选'}}</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="footer-bar">
+            <button wx:if="{{isHost}}" class="btn btn-secondary" bindtap="onAbortReveal">🔓 亮牌</button>
+            <button
+              wx:if="{{avCanLead}}"
+              class="btn btn-primary flex-1 {{room.selectedOpenIds.length !== avReqSize ? 'btn-disabled' : ''}}"
+              bindtap="onAvLaunchQuest"
+            >
+              🚀 确认发车，开始任务暗投
+            </button>
+            <button wx:else class="btn btn-secondary flex-1 btn-disabled">⏳ 等待队长选人发车...</button>
+          </view>
+        </block>
+
+        <!-- 任务暗投阶段 -->
+        <block wx:elif="{{room.phase === 'quest_vote'}}">
+          <view class="panel">
+            <view class="panel-head">
+              <text class="panel-title">🚀 第 {{room.questIndex + 1}} 轮任务暗投中</text>
+              <text class="panel-hint">已投 {{avVotedCount}} / {{room.selectedOpenIds.length}}</text>
+            </view>
+            <block wx:if="{{avAmIOnTeam && !haveIVoted}}">
+              <view class="panel-hint" style="margin-bottom:20rpx;">
+                你是本轮出征队员！请秘密投出你的任务结果（全部队员投完自动结算）：
+              </view>
+              <view class="btn-row">
+                <button class="btn btn-success flex-1" data-ok="1" bindtap="onAvCastVote">✅ 任务成功</button>
+                <button
+                  class="btn btn-danger flex-1 {{myCard && myCard.camp === 'good' ? 'btn-disabled' : ''}}"
+                  data-ok="0"
+                  bindtap="onAvCastVote"
+                >
+                  ❌ 任务失败
+                </button>
+              </view>
+            </block>
+            <view class="wait-box" wx:else>
+              {{avAmIOnTeam ? '✅ 你已完成任务投票，等待其他出征队员...' : '⏳ 本轮出征队员正在手机上秘密投出任务票...'}}
+            </view>
+          </view>
+        </block>
+
+        <!-- 刺客刺杀阶段 -->
+        <block wx:elif="{{room.phase === 'assassinate'}}">
+          <view class="panel day-box">
+            <view class="panel-title">🗡️ 蓝方已胜 3 轮！刺客刺杀梅林时刻</view>
+            <view class="panel-hint" style="margin-top:8rpx;">
+              请刺客（{{room.assassinInfo.seat}}号 {{room.assassinInfo.name}}）或房主点选你们认为的梅林：
+            </view>
+            <view class="player-grid" style="margin-top:16rpx;">
+              <view
+                wx:for="{{room.players}}"
+                wx:key="openId"
+                class="p-tile is-votable"
+                data-openid="{{item.openId}}"
+                data-name="{{item.name}}"
+                bindtap="onAvAssassinate"
+              >
+                <view class="pt-seat">{{item.seat}}号</view>
+                <view class="pt-av">{{item.avatar}}</view>
+                <view class="pt-name">{{item.name}}</view>
+                <view class="pt-tag">🎯 刺杀</view>
+              </view>
+            </view>
+          </view>
+        </block>
+      </block>
+    </block>
+
+    <!-- ==================== 3. 终局复盘 ==================== -->
+    <block wx:elif="{{room.status === 'finished' && room.revealedResult}}">
+      <view class="result-hero">
+        <view class="rh-emoji">🏆</view>
+        <view class="rh-title">{{room.revealedResult.winTitle}}</view>
+        <view class="rh-desc">{{room.revealedResult.winReason}}</view>
+      </view>
+
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-title">🎭 全员真实身份复盘</text>
+          <text class="panel-hint" wx:if="{{room.revealedResult.location}}">
+            {{room.revealedResult.location.icon}} {{room.revealedResult.location.name}}
+          </text>
+        </view>
+        <view class="roster-list">
+          <view class="roster-item" wx:for="{{room.revealedResult.playersWithRoles}}" wx:key="openId">
+            <text class="ri-name">{{item.avatar}} {{item.seat}}号 {{item.name}}</text>
+            <text class="role-pill {{item.isSpy || item.camp === 'wolf' || item.camp === 'evil' ? 'role-pill--undercover' : item.camp === 'god' ? 'role-pill--blank' : 'role-pill--civilian'}}">
+              {{item.roleIcon || item.icon || ''}} {{item.roleName || (item.isSpy ? '🕵️ 间谍' : item.role)}}
+            </text>
+          </view>
+        </view>
+      </view>
+
+      <view class="panel" wx:if="{{room.logs && room.logs.length > 0}}">
+        <view class="panel-head"><text class="panel-title">📜 对局记录</text></view>
+        <view class="log-list">
+          <view class="log-line" wx:for="{{room.logs}}" wx:key="index">{{item}}</view>
+        </view>
+      </view>
+
+      <view class="footer-bar">
+        <button class="btn btn-secondary" bindtap="onBackHome">🏠 大厅</button>
+        <button wx:if="{{isHost}}" class="btn btn-primary flex-1" bindtap="onRestartLobby">🔄 返回房间再来一局</button>
+        <button wx:else class="btn btn-secondary flex-1 btn-disabled">等待房主开启下一局</button>
+      </view>
+    </block>
+  </block>
+
+  <!-- 改我的联机名称弹窗 -->
+  <view class="modal-mask" wx:if="{{showProfileModal}}" bindtap="onCloseModals">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">✏️ 修改参加游戏的名称</view>
+      <input class="field-input" maxlength="12" value="{{editName}}" bindinput="onEditNameInput" placeholder="输入你的游戏昵称" />
+      <view class="avatar-grid">
+        <view
+          wx:for="{{avatars}}"
+          wx:key="*this"
+          class="avatar-item {{editAvatar === item ? 'is-active' : ''}}"
+          data-avatar="{{item}}"
+          bindtap="onPickAvatar"
+        >
+          {{item}}
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button class="btn btn-secondary flex-1" bindtap="onCloseModals">取消</button>
+        <button class="btn btn-primary flex-1" bindtap="onSaveProfile">保存同步</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 间谍抢猜地点弹窗 -->
+  <view class="modal-mask" wx:if="{{showSfGuessModal}}" bindtap="onCloseModals">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">🕵️ 间谍抢猜秘密地点</view>
+      <view class="modal-desc">猜中立刻翻盘获胜，猜错则平民获胜！</view>
+      <scroll-view scroll-y style="max-height:46vh;">
+        <view class="loc-grid">
+          <view class="loc-chip" wx:for="{{sfLocations}}" wx:key="id" data-id="{{item.id}}" bindtap="onSfSubmitGuess">
+            {{item.icon}} {{item.name}}
+          </view>
+        </view>
+      </scroll-view>
+      <button class="btn btn-secondary" bindtap="onCloseModals">取消</button>
+    </view>
+  </view>
+
+  <!-- 间谍危机指认玩家弹窗 -->
+  <view class="modal-mask" wx:if="{{showSfAccuseModal}}" bindtap="onCloseModals">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">🚨 指认谁是间谍</view>
+      <view class="modal-desc">选出大家商议后共同指认的间谍人选：</view>
+      <view class="player-grid">
+        <view class="p-tile is-votable" wx:for="{{room.players}}" wx:key="openId" data-openid="{{item.openId}}" bindtap="onSfConfirmAccuse">
+          <view class="pt-seat">{{item.seat}}号</view>
+          <view class="pt-av">{{item.avatar}}</view>
+          <view class="pt-name">{{item.name}}</view>
+        </view>
+      </view>
+      <button class="btn btn-secondary" bindtap="onCloseModals">取消</button>
+    </view>
+  </view>
+</view>

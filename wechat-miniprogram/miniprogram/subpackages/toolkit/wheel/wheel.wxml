@@ -1,0 +1,62 @@
+<view class="page page--compact">
+  <!-- 预设模板横向切换 -->
+  <scroll-view scroll-x class="preset-scroll" enable-flex>
+    <view
+      wx:for="{{presets}}"
+      wx:key="id"
+      class="preset-pill {{activePresetId === item.id ? 'is-active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onPickPreset"
+    >
+      {{item.icon}} {{item.name}}
+    </view>
+  </scroll-view>
+
+  <!-- Canvas 2D 炫彩大转盘舞台 -->
+  <view class="wheel-stage">
+    <view class="wheel-pointer">▼</view>
+    <canvas
+      type="2d"
+      id="wheelCanvas"
+      class="wheel-canvas"
+      style="width: 600rpx; height: 600rpx;"
+    ></canvas>
+    <view class="wheel-center-btn {{spinning ? 'is-spinning' : ''}}" bindtap="onSpin">
+      <text class="wc-txt">{{spinning ? '旋转中' : 'GO!'}}</text>
+    </view>
+  </view>
+
+  <!-- 结果高亮卡片 -->
+  <view class="result-strip" wx:if="{{resultText}}">
+    <text class="rs-label">🎉 转盘结果</text>
+    <text class="rs-val">{{resultText}}</text>
+  </view>
+
+  <!-- 开始旋转按钮 -->
+  <button class="btn btn-primary {{spinning ? 'btn-disabled' : ''}}" bindtap="onSpin">
+    🎡 {{spinning ? '好运旋转中...' : '转动幸运大转盘'}}
+  </button>
+
+  <!-- 选项自由编辑 -->
+  <view class="panel">
+    <view class="panel-head">
+      <text class="panel-title">✏️ 当前转盘选项（{{items.length}} 项）</text>
+    </view>
+    <view class="add-row">
+      <input
+        class="field-input flex-1"
+        maxlength="14"
+        value="{{newItemInput}}"
+        bindinput="onNewItemInput"
+        placeholder="输入自定义选项..."
+      />
+      <button class="btn btn-secondary btn-sm add-btn" bindtap="onAddItem">＋ 添加</button>
+    </view>
+    <view class="item-chips">
+      <view class="item-chip" wx:for="{{items}}" wx:key="index">
+        <text>{{item}}</text>
+        <text class="ic-del" data-idx="{{index}}" bindtap="onRemoveItem">×</text>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,138 @@
+.preset-scroll {
+  display: flex;
+  white-space: nowrap;
+  height: 68rpx;
+}
+
+.preset-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 60rpx;
+  padding: 0 24rpx;
+  margin-right: 12rpx;
+  border-radius: 999rpx;
+  background: #f4f4f5;
+  border: 2rpx solid #e4e4e7;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #52525b;
+  flex-shrink: 0;
+}
+
+.preset-pill.is-active {
+  background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.wheel-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30rpx 0 12rpx;
+}
+
+.wheel-pointer {
+  position: absolute;
+  top: 4rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  font-size: 52rpx;
+  color: #d97706;
+  text-shadow: 0 6rpx 16rpx rgba(0, 0, 0, 0.65);
+  line-height: 1;
+}
+
+.wheel-canvas {
+  border-radius: 50%;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.5);
+}
+
+.wheel-center-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -44%);
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b4a 0%, #f59e0b 100%);
+  border: 8rpx solid #faf9f6;
+  box-shadow: 0 10rpx 28rpx rgba(255, 107, 74, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 12;
+}
+
+.wheel-center-btn.is-spinning {
+  opacity: 0.7;
+}
+
+.wc-txt {
+  font-size: 32rpx;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.result-strip {
+  padding: 24rpx 28rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(255, 107, 74, 0.16));
+  border: 2rpx solid rgba(168, 85, 247, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.rs-label {
+  font-size: 24rpx;
+  color: #7c3aed;
+  font-weight: 700;
+}
+
+.rs-val {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #18181b;
+}
+
+.add-row {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+  margin-bottom: 18rpx;
+}
+
+.add-btn {
+  height: 82rpx;
+  width: 156rpx;
+}
+
+.item-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.item-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: #f4f4f5;
+  border: 2rpx solid #e4e4e7;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.ic-del {
+  color: #e11d48;
+  font-size: 28rpx;
+  font-weight: 900;
+  padding: 0 4rpx;
+}

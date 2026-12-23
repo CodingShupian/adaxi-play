@@ -1,0 +1,66 @@
+<view class="page page--compact">
+  <!-- 顶部统计 -->
+  <view class="panel stats-bar">
+    <view class="stats-text">
+      <view>内置 <text class="hl">{{categoryCount}} 大分类 · {{builtinCount}} 组</text> · 自定义 <text class="hl">{{customCount}} 组</text></view>
+      <view style="margin-top:6rpx;">已玩过 <text class="hl-gold">{{usedCount}}</text> 组（自动去重）</view>
+    </view>
+    <view class="stats-btns">
+      <button class="btn btn-ghost" bindtap="onToggleMask">{{revealWords ? '🙈 隐藏' : '👁️ 显示'}}</button>
+      <button class="btn btn-ghost" bindtap="onResetUsed" wx:if="{{usedCount > 0}}">重置已用</button>
+    </view>
+  </view>
+
+  <!-- 添加自定义词对 -->
+  <view class="panel">
+    <view class="panel-head">
+      <text class="panel-title">✨ 添加我的专属词对</text>
+    </view>
+    <view class="add-row">
+      <input class="field-input flex-1" maxlength="16" value="{{wordA}}" bindinput="onInputA" placeholder="词语 A（如：海底捞）" />
+      <input class="field-input flex-1" maxlength="16" value="{{wordB}}" bindinput="onInputB" placeholder="词语 B（如：呷哺呷哺）" />
+    </view>
+    <button class="btn btn-primary" style="margin-top:18rpx;height:80rpx;" bindtap="onAddCustom">
+      ＋ 加入自定义词库
+    </button>
+  </view>
+
+  <!-- 搜索与分类浏览 -->
+  <view class="panel">
+    <input
+      class="field-input"
+      value="{{searchQuery}}"
+      bindinput="onSearchInput"
+      placeholder="🔍 搜索词语或分类名..."
+    />
+
+    <scroll-view scroll-x class="tabs-scroll" enable-flex>
+      <view
+        wx:for="{{tabs}}"
+        wx:key="id"
+        class="tab-chip {{!searchQuery && activeTab === item.id ? 'is-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onSelectTab"
+      >
+        {{item.icon}} {{item.name}} ({{item.count}})
+      </view>
+    </scroll-view>
+
+    <view class="pair-list">
+      <view class="pair-item" wx:for="{{displayedPairs}}" wx:key="index">
+        <view class="pair-words {{revealWords ? '' : 'is-masked'}}">
+          <text>{{item.wordA}}</text>
+          <text class="pair-vs"> vs </text>
+          <text>{{item.wordB}}</text>
+        </view>
+        <view class="pair-right">
+          <text class="used-tag" wx:if="{{item.used}}">已玩过</text>
+          <text class="del-btn" wx:if="{{item.customId}}" data-id="{{item.customId}}" bindtap="onDeleteCustom">删除</text>
+        </view>
+      </view>
+      <view class="empty-tip" wx:if="{{displayedPairs.length === 0}}">
+        {{activeTab === 'custom' && !searchQuery ? '还没有自定义词对，在上方添加你们的专属梗吧！' : '未找到匹配的词对'}}
+      </view>
+    </view>
+  </view>
+</view>

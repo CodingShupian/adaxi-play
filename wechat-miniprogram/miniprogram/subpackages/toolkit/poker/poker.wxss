@@ -1,0 +1,237 @@
+.poker-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.pt-title {
+  font-size: 27rpx;
+  font-weight: 800;
+}
+
+.pt-sub {
+  font-size: 21rpx;
+  color: #71717a;
+  margin-top: 4rpx;
+}
+
+.pt-toggles {
+  display: flex;
+  gap: 8rpx;
+}
+
+.mini-pill {
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: #f4f4f5;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #52525b;
+}
+
+.mini-pill.is-on {
+  background: rgba(244, 63, 94, 0.24);
+  color: #e11d48;
+  border: 2rpx solid rgba(244, 63, 94, 0.45);
+}
+
+.poker-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12rpx 0;
+}
+
+@keyframes shuffleWobble {
+  0% { transform: translateX(0) rotate(0deg) scale(1); }
+  25% { transform: translateX(-22rpx) rotate(-6deg) scale(0.96); }
+  50% { transform: translateX(22rpx) rotate(6deg) scale(0.96); }
+  75% { transform: translateX(-14rpx) rotate(-3deg) scale(0.98); }
+  100% { transform: translateX(0) rotate(0deg) scale(1); }
+}
+
+.poker-card {
+  width: 470rpx;
+  height: 640rpx;
+  max-height: 54vh;
+  border-radius: 36rpx;
+  position: relative;
+  box-shadow: 0 28rpx 68rpx rgba(0, 0, 0, 0.55);
+  transition: transform 0.2s ease;
+}
+
+.poker-card.is-shuffling {
+  animation: shuffleWobble 0.36s ease-in-out;
+}
+
+.poker-card.is-back {
+  background: linear-gradient(155deg, #9f1239 0%, #4c0519 100%);
+  border: 10rpx solid #f8fafc;
+  padding: 20rpx;
+  display: flex;
+}
+
+.back-frame {
+  flex: 1;
+  border-radius: 22rpx;
+  border: 3rpx dashed rgba(252, 211, 77, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18rpx;
+  text-align: center;
+  padding: 20rpx;
+}
+
+.back-emblem {
+  font-size: 132rpx;
+}
+
+.back-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #d97706;
+}
+
+.back-sub {
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.poker-card.is-face {
+  background: linear-gradient(165deg, #ffffff 0%, #f1f5f9 100%);
+  color: #0f172a;
+  border: 4rpx solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poker-card.is-red {
+  color: #dc2626;
+}
+
+.corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+}
+
+.corner-tl {
+  top: 26rpx;
+  left: 28rpx;
+}
+
+.corner-br {
+  bottom: 26rpx;
+  right: 28rpx;
+  transform: rotate(180deg);
+}
+
+.c-rank {
+  font-size: 46rpx;
+  font-weight: 900;
+}
+
+.c-suit {
+  font-size: 36rpx;
+  margin-top: 2rpx;
+}
+
+.center-art {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.ca-symbol {
+  font-size: 180rpx;
+  line-height: 1;
+}
+
+.ca-joker {
+  font-size: 150rpx;
+}
+
+.ca-name {
+  font-size: 34rpx;
+  font-weight: 900;
+  letter-spacing: 2rpx;
+}
+
+.rule-card {
+  padding: 20rpx 24rpx;
+  border-radius: 26rpx;
+  background: rgba(245, 158, 11, 0.14);
+  border: 2rpx solid rgba(245, 158, 11, 0.36);
+}
+
+.rc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8rpx;
+}
+
+.rc-tag {
+  font-size: 23rpx;
+  font-weight: 800;
+  color: #d97706;
+}
+
+.rc-hide {
+  font-size: 22rpx;
+  color: #71717a;
+  text-decoration: underline;
+}
+
+.rc-text {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.show-rule-bar {
+  text-align: center;
+}
+
+.poker-actions {
+  display: flex;
+  gap: 16rpx;
+}
+
+.shuffle-btn {
+  width: 210rpx !important;
+}
+
+.hist-scroll {
+  display: flex;
+  white-space: nowrap;
+  height: 68rpx;
+}
+
+.hist-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84rpx;
+  height: 60rpx;
+  padding: 0 16rpx;
+  margin-right: 10rpx;
+  border-radius: 16rpx;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 26rpx;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+
+.hist-chip.is-red {
+  color: #dc2626;
+}

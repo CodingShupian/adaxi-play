@@ -1,0 +1,318 @@
+<view class="page {{phase === 'setup' && playMode === 'online' ? 'page--compact' : ''}}">
+  <!-- ===== 1. 开局设置（线下单屏 vs 线上联机） ===== -->
+  <block wx:if="{{phase === 'setup'}}">
+    <view class="mode-switch">
+      <view
+        class="mode-tab {{playMode === 'local' ? 'is-active' : ''}}"
+        data-mode="local"
+        bindtap="onSwitchPlayMode"
+      >
+        <text class="mode-tab-title">📱 线下单屏玩</text>
+        <text class="mode-tab-sub">一部手机轮流看视野与投票</text>
+      </view>
+      <view
+        class="mode-tab {{playMode === 'online' ? 'is-active' : ''}}"
+        data-mode="online"
+        bindtap="onSwitchPlayMode"
+      >
+        <text class="mode-tab-title">🌐 线上联机玩</text>
+        <text class="mode-tab-sub">建房输入房间号各看各牌</text>
+      </view>
+    </view>
+
+    <block wx:if="{{playMode === 'local'}}">
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">⚔️ 阿瓦隆（5–10 人全员不淘汰）</text>
+      </view>
+      <view class="panel-hint">
+        自动发牌并计算每个人的「夜晚视野」（梅林看坏人、派西维尔看梅林与莫甘娜、红方互认），无需闭眼竖大拇指！全程无人出局，先赢 3 轮任务者胜。
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">👥 选择人数（{{playerCount}} 人局）</text>
+      </view>
+      <view class="count-pills">
+        <view
+          wx:for="{{countOptions}}"
+          wx:key="*this"
+          class="cp-item {{playerCount === item ? 'is-active' : ''}}"
+          data-count="{{item}}"
+          bindtap="onPickCount"
+        >
+          {{item}} 人
+        </view>
+      </view>
+
+      <view class="camp-summary">
+        <view class="cs-box cs-good">
+          <view class="cs-title">🛡️ 蓝方（好人 {{goodRoles.length}} 人）</view>
+          <view class="cs-roles">{{goodRolesText}}</view>
+        </view>
+        <view class="cs-box cs-evil">
+          <view class="cs-title">🗡️ 红方（坏人 {{evilRoles.length}} 人）</view>
+          <view class="cs-roles">{{evilRolesText}}</view>
+        </view>
+      </view>
+
+      <view class="panel-hint" style="margin-top:16rpx;">
+        5 轮任务出队人数：{{questSizesText}} {{playerCount >= 7 ? '（第 4 轮需 2 张失败才算失败）' : ''}}
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-primary flex-1" bindtap="onStartDeal">⚔️ 发牌并分配视野（{{playerCount}}人）</button>
+    </view>
+    </block>
+
+    <block wx:else>
+      <view class="panel">
+        <view class="panel-head" style="margin-bottom:14rpx;">
+          <text class="panel-title">🎭 设置参加游戏的名称</text>
+          <text class="online-badge">进房显示</text>
+        </view>
+        <view class="online-name-row">
+          <view class="online-av-badge">{{profileAvatar}}</view>
+          <input
+            class="field-input flex-1"
+            maxlength="12"
+            value="{{profileName}}"
+            bindinput="onProfileNameInput"
+            placeholder="输入你的游戏昵称"
+          />
+        </view>
+        <view class="av-strip">
+          <view
+            wx:for="{{avatars}}"
+            wx:key="*this"
+            class="av-chip {{profileAvatar === item ? 'is-active' : ''}}"
+            data-avatar="{{item}}"
+            bindtap="onPickProfileAvatar"
+          >
+            {{item}}
+          </view>
+        </view>
+      </view>
+
+      <view class="panel">
+        <view class="panel-head">
+          <text class="panel-title">🔢 输入 4 位房间号</text>
+          <text class="online-badge">自动夜视+暗投</text>
+        </view>
+        <view class="panel-hint" style="margin-bottom:18rpx;">
+          随便输入 4 位数字（如 6688）直接创建阿瓦隆房间，或输入好友报给你的 4 位房号直接加入！留空点创建将自动随机分配。
+        </view>
+
+        <view class="code-entry-row">
+          <input
+            class="field-input code-big-input"
+            type="number"
+            maxlength="4"
+            value="{{roomCodeInput}}"
+            bindinput="onRoomCodeInput"
+            placeholder="4位数字"
+          />
+          <button class="btn code-rand-btn" bindtap="onRandomRoomCode">🎲 随机</button>
+        </view>
+
+        <view class="room-action-row">
+          <button class="btn btn-primary flex-1" loading="{{creatingRoom}}" bindtap="onCreateOnlineRoom">
+            🏠 创建房间
+          </button>
+          <button class="btn btn-secondary flex-1" loading="{{joiningRoom}}" bindtap="onJoinOnlineRoom">
+            🚪 加入房间
+          </button>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <!-- ===== 2. 传手机看身份 + 专属夜视信息 ===== -->
+  <block wx:elif="{{phase === 'reveal'}}">
+    <view class="reveal-wrap">
+      <view class="reveal-top">
+        <text class="reveal-step">看牌与视野 {{revealIndex + 1}} / {{players.length}}</text>
+        <button class="btn btn-ghost" bindtap="onBackSetup">重新配置</button>
+      </view>
+      <view class="pass-title">请把手机交给 {{currentPlayer.seat}} 号玩家</view>
+
+      <view class="av-card {{cardFlipped ? 'is-open camp-' + currentPlayer.camp : ''}}" bindtap="onTapReveal">
+        <block wx:if="{{!cardFlipped}}">
+          <view class="ac-pill">{{currentPlayer.seat}}号位 · 防偷看锁定</view>
+          <view class="ac-av">{{currentPlayer.avatar}}</view>
+          <view class="ac-cta">👆 点击翻看你的身份与夜视情报</view>
+          <view class="ac-warn">确保周围无人偷看屏幕</view>
+        </block>
+
+        <block wx:else>
+          <view class="ac-pill">{{currentPlayer.seat}} 号玩家</view>
+          <view class="ac-icon">{{currentPlayer.icon}}</view>
+          <view class="ac-role">{{currentPlayer.roleName}}</view>
+          <view class="role-pill {{currentPlayer.camp === 'good' ? 'role-pill--civilian' : 'role-pill--undercover'}}">
+            {{currentPlayer.camp === 'good' ? '🛡️ 蓝方（正义阵营）' : '🗡️ 红方（邪恶阵营）'}}
+          </view>
+          <view class="vision-box">
+            <view class="vb-label">👁️ 你的夜晚视野情报</view>
+            <view class="vb-text">{{currentPlayer.visionText}}</view>
+          </view>
+          <view class="ac-warn">点击牌面或下方按钮隐藏</view>
+        </block>
+      </view>
+
+      <button class="btn btn-primary" style="width:100%;" bindtap="onTapReveal">
+        {{cardFlipped ? (revealIndex === players.length - 1 ? '⚔️ 全员看完，进入第 1 轮任务！' : '🔒 记住了，隐藏交给下一位') : '👆 翻开身份与视野'}}
+      </button>
+    </view>
+  </block>
+
+  <!-- ===== 3. 组队发车台 ===== -->
+  <block wx:elif="{{phase === 'team'}}">
+    <!-- 5 轮任务计分板 -->
+    <view class="panel">
+      <view class="panel-head" style="margin-bottom:16rpx;">
+        <text class="panel-title">🛡️ 蓝方 {{goodWins}} : {{evilWins}} 红方 🗡️</text>
+        <text class="panel-hint">第 {{questIndex + 1}} / 5 轮</text>
+      </view>
+      <view class="quest-track">
+        <view
+          wx:for="{{quests}}"
+          wx:key="idx"
+          class="qt-node {{item.status === 'good' ? 'is-good' : item.status === 'evil' ? 'is-evil' : index === questIndex ? 'is-current' : ''}}"
+        >
+          <text class="qt-num">{{item.size}}人</text>
+          <text class="qt-sub">{{item.status === 'good' ? '✓' : item.status === 'evil' ? '✕' : item.twoFails ? '2败' : 'R' + (index + 1)}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 队长选人 -->
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">👑 本轮队长：{{leaderSeat}} 号玩家</text>
+        <button class="btn btn-ghost" bindtap="onNextLeader">换下一位队长</button>
+      </view>
+      <view class="panel-hint" style="margin-bottom:16rpx;">
+        请队长挑选 <text style="color:#fcd34d;font-weight:800;">{{requiredTeamSize}} 名</text> 队员出征任务（已选 {{selectedSeats.length}} / {{requiredTeamSize}}）。大家口头投票同意发车后，点底部开始暗投任务！
+      </view>
+
+      <view class="seat-grid">
+        <view
+          wx:for="{{players}}"
+          wx:key="seat"
+          class="seat-tile {{item.selected ? 'is-selected' : ''}}"
+          data-seat="{{item.seat}}"
+          bindtap="onToggleTeamSeat"
+        >
+          <text class="st-av">{{item.avatar}}</text>
+          <text class="st-num">{{item.seat}}号</text>
+          <text class="st-tag">{{item.seat === leaderSeat ? '👑 队长' : item.selected ? '✓ 已入选' : '点击选择'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-secondary" bindtap="onForceReveal">🔓 亮牌</button>
+      <button
+        class="btn btn-primary flex-1 {{selectedSeats.length !== requiredTeamSize ? 'btn-disabled' : ''}}"
+        bindtap="onLaunchQuest"
+      >
+        🚀 发车！队员传手机暗投任务
+      </button>
+    </view>
+  </block>
+
+  <!-- ===== 4. 队员传手机秘密投任务票 ===== -->
+  <block wx:elif="{{phase === 'quest_vote'}}">
+    <view class="reveal-wrap">
+      <view class="reveal-top">
+        <text class="reveal-step">第 {{questIndex + 1}} 轮暗投 ({{voteCursor + 1}}/{{teamMembers.length}})</text>
+      </view>
+      <view class="pass-title">请把手机交给出征队员：{{currentVoter.seat}} 号</view>
+
+      <view class="panel" style="width:100%;text-align:center;padding:44rpx 28rpx;" wx:if="{{!voterUnlocked}}">
+        <view style="font-size:90rpx;margin-bottom:16rpx;">{{currentVoter.avatar}}</view>
+        <view class="panel-title" style="margin-bottom:10rpx;">确认持机人是 {{currentVoter.seat}} 号玩家</view>
+        <view class="panel-hint" style="margin-bottom:28rpx;">防止他人偷看你的任务投票选择</view>
+        <button class="btn btn-primary" bindtap="onUnlockVoter">🔓 我是 {{currentVoter.seat}} 号，进入投票</button>
+      </view>
+
+      <view class="panel" style="width:100%;display:flex;flex-direction:column;gap:20rpx;" wx:else>
+        <view class="panel-title" style="text-align:center;">
+          {{currentVoter.seat}} 号（{{currentVoter.camp === 'good' ? '🛡️ 蓝方好人' : '🗡️ 红方坏人'}}）请选择任务结果
+        </view>
+        <view class="panel-hint" style="text-align:center;">
+          {{currentVoter.camp === 'good' ? '好人只能投「任务成功」' : '坏人可自由选择破坏任务（失败）或隐藏身份（成功）'}}
+        </view>
+        <button class="btn btn-success" data-ok="1" bindtap="onCastMissionVote">✅ 投「任务成功」</button>
+        <button
+          class="btn btn-danger {{currentVoter.camp === 'good' ? 'btn-disabled' : ''}}"
+          data-ok="0"
+          bindtap="onCastMissionVote"
+        >
+          ❌ 投「任务失败」{{currentVoter.camp === 'good' ? '（仅红方可投）' : ''}}
+        </button>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== 5. 刺客刺杀梅林终局 ===== -->
+  <block wx:elif="{{phase === 'assassinate'}}">
+    <view class="result-hero is-evil">
+      <view class="rh-emoji">🗡️</view>
+      <view class="rh-title">蓝方已赢下 3 轮任务！</view>
+      <view class="rh-desc">
+        红方刺客（{{assassinSeat}} 号）获得最后一次「刺杀梅林」翻盘机会！红方阵营可公开讨论，然后点选你们认为的梅林：
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🎯 选择刺杀目标</text>
+      </view>
+      <view class="seat-grid">
+        <view
+          wx:for="{{players}}"
+          wx:key="seat"
+          wx:if="{{item.camp === 'good'}}"
+          class="seat-tile"
+          data-seat="{{item.seat}}"
+          bindtap="onAssassinateTarget"
+        >
+          <text class="st-av">{{item.avatar}}</text>
+          <text class="st-num">{{item.seat}}号</text>
+          <text class="st-tag">点此刺杀</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ===== 6. 终局复盘 ===== -->
+  <block wx:elif="{{phase === 'result'}}">
+    <view class="result-hero {{winner === 'good' ? 'is-good' : 'is-evil'}}">
+      <view class="rh-emoji">{{winner === 'good' ? '🏆' : '🗡️'}}</view>
+      <view class="rh-title">{{winTitle}}</view>
+      <view class="rh-desc">{{winReason}}</view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-head">
+        <text class="panel-title">🎭 全员身份大公开</text>
+      </view>
+      <view class="roster-list">
+        <view class="roster-item" wx:for="{{players}}" wx:key="seat">
+          <text class="ri-name">{{item.avatar}} {{item.seat}}号玩家</text>
+          <text class="role-pill {{item.camp === 'good' ? 'role-pill--civilian' : 'role-pill--undercover'}}">
+            {{item.icon}} {{item.roleName}}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn btn-secondary flex-1" bindtap="onBackSetup">⚙️ 调人数</button>
+      <button class="btn btn-primary flex-2" bindtap="onStartDeal">🔄 再来一局</button>
+    </view>
+  </block>
+</view>

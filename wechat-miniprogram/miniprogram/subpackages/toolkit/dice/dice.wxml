@@ -1,0 +1,65 @@
+<view class="page page--compact">
+  <!-- 骰子数量与摇一摇开关 -->
+  <view class="panel" style="padding:20rpx 24rpx;">
+    <view class="dice-head">
+      <view>
+        <view class="dh-title">🎲 骰子颗数（{{diceCount}} 颗）</view>
+        <view class="dh-sub">支持晃动手机摇骰 · 按住偷看防泄密</view>
+      </view>
+      <view class="count-row">
+        <view class="c-btn" data-delta="-1" bindtap="onChangeCount">−</view>
+        <view class="c-btn" data-delta="1" bindtap="onChangeCount">+</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 骰盅舞台 -->
+  <view class="cup-stage {{isShaking ? 'is-shaking' : ''}}">
+    <!-- 骰子盘 -->
+    <view class="dice-tray">
+      <view class="die-face" wx:for="{{diceList}}" wx:key="idx">
+        <view class="pip-grid">
+          <view
+            wx:for="{{item.pips}}"
+            wx:for-item="pip"
+            wx:key="index"
+            class="pip {{pip ? 'is-on' : ''}} {{item.val === 1 || item.val === 4 ? 'is-red' : ''}}"
+          ></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 金属防偷看骰盅盖 -->
+    <view class="cup-lid {{lidState === 'open' ? 'is-open' : lidState === 'peek' ? 'is-peek' : ''}}">
+      <view class="lid-emblem">🍺</view>
+      <view class="lid-text">{{isShaking ? '哗啦啦摇骰中...' : '骰盅已扣紧 · 防偷看'}}</view>
+      <view class="lid-sub">按住下方「偷看」可半掀查看点数</view>
+    </view>
+  </view>
+
+  <!-- 点数统计（仅开盅或偷看时显示） -->
+  <view class="panel summary-bar" wx:if="{{lidState !== 'closed'}}">
+    <text class="sb-total">总点数：{{totalPoints}} 点</text>
+    <text class="sb-detail">{{pointsSummary}}</text>
+  </view>
+  <view class="panel summary-bar" wx:else>
+    <text class="sb-hidden">🔒 骰盅已盖住，点击下方按钮摇骰或偷看</text>
+  </view>
+
+  <!-- 操作按钮组 -->
+  <view class="dice-actions">
+    <button
+      class="btn btn-secondary flex-1"
+      bindtouchstart="onPeekStart"
+      bindtouchend="onPeekEnd"
+      bindtouchcancel="onPeekEnd"
+    >
+      👀 按住偷看
+    </button>
+    <button class="btn btn-secondary flex-1" bindtap="onToggleLid">
+      {{lidState === 'open' ? '🔒 扣上骰盅' : '🔓 全员开盅'}}
+    </button>
+  </view>
+
+  <button class="btn btn-primary" bindtap="onRollDice">🎲 摇一摇骰盅（也可晃动手机）</button>
+</view>

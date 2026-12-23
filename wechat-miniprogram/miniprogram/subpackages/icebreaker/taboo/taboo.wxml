@@ -1,0 +1,72 @@
+<view class="page page--compact">
+  <!-- 红蓝两队记分板 -->
+  <view class="score-bar">
+    <view class="team-box team-red {{activeTeam === 'red' ? 'is-turn' : ''}}">
+      <view class="tb-name">🔴 红队</view>
+      <view class="tb-score">{{redScore}}</view>
+    </view>
+    <view class="mid-clock">
+      <view class="mc-label">{{phase === 'playing' ? '倒计时' : '回合制'}}</view>
+      <view class="mc-val {{secondsLeft <= 10 && phase === 'playing' ? 'is-urgent' : ''}}">
+        {{phase === 'playing' ? secondsLeft + 's' : '60s'}}
+      </view>
+    </view>
+    <view class="team-box team-blue {{activeTeam === 'blue' ? 'is-turn' : ''}}">
+      <view class="tb-name">🔵 蓝队</view>
+      <view class="tb-score">{{blueScore}}</view>
+    </view>
+  </view>
+
+  <!-- ===== 准备阶段 ===== -->
+  <block wx:if="{{phase === 'ready'}}">
+    <view class="panel" style="text-align:center;padding:44rpx 30rpx;">
+      <view style="font-size:84rpx;margin-bottom:12rpx;">🚫</view>
+      <view class="panel-title" style="font-size:34rpx;">
+        接下来轮到：{{activeTeam === 'red' ? '🔴 红队' : '🔵 蓝队'}} 挑战！
+      </view>
+      <view class="panel-hint" style="margin-top:14rpx;">
+        1 名队员持手机描述「目标词」，但绝对不能说出下方列出的 4 个「禁忌词」（及同音/原字）！对手派 1 人在旁边盯屏，一旦嘴瓢踩禁词立即按红色蜂鸣扣分！
+      </view>
+      <button class="btn btn-primary" style="margin-top:32rpx;" bindtap="onStartTurn">
+        🚀 开始 60 秒挑战
+      </button>
+    </view>
+
+    <button class="btn btn-ghost" bindtap="onResetScores">重置红蓝比分</button>
+  </block>
+
+  <!-- ===== 实战卡片 ===== -->
+  <block wx:elif="{{phase === 'playing'}}">
+    <view class="taboo-card" wx:if="{{currentCard}}">
+      <view class="tc-top">🎯 目标词（让队友猜出来）</view>
+      <view class="tc-word">{{currentCard.word}}</view>
+
+      <view class="tc-divider">🚫 绝对禁止说出的词</view>
+      <view class="tc-list">
+        <view class="tc-forbid" wx:for="{{currentCard.taboo}}" wx:key="*this">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="action-grid">
+      <button class="act-btn act-skip" bindtap="onSkip">⏭️ 跳过</button>
+      <button class="act-btn act-buzz" bindtap="onBuzz">🚨 踩禁词 −1</button>
+      <button class="act-btn act-ok" bindtap="onCorrect">✅ 猜中 +1</button>
+    </view>
+  </block>
+
+  <!-- ===== 回合小结 ===== -->
+  <block wx:elif="{{phase === 'summary'}}">
+    <view class="panel" style="text-align:center;padding:40rpx 28rpx;">
+      <view style="font-size:78rpx;">⏱️</view>
+      <view class="panel-title" style="font-size:36rpx;margin-top:10rpx;">
+        {{activeTeam === 'red' ? '🔴 红队' : '🔵 蓝队'}} 本轮净得 {{roundDelta >= 0 ? '+' + roundDelta : roundDelta}} 分
+      </view>
+      <view class="panel-hint" style="margin-top:10rpx;">
+        猜中 {{roundOk}} 题 · 踩禁词犯规 {{roundBuzz}} 次 · 跳过 {{roundSkip}} 题
+      </view>
+      <button class="btn btn-primary" style="margin-top:28rpx;" bindtap="onSwitchNextTeam">
+        🔄 轮到 {{activeTeam === 'red' ? '🔵 蓝队' : '🔴 红队'}} 上场
+      </button>
+    </view>
+  </block>
+</view>

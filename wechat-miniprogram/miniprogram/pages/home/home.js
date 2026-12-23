@@ -1,0 +1,158 @@
+const { vibrate } = require('../../utils/storage');
+
+// 方案 B 潮玩便当盒混排：12 款游戏一屏聚合（2 张通栏主打 + 10 张高饱和撞色方卡）
+const HALL_GAMES = [
+  {
+    id: 'undercover',
+    span: 2,
+    bg: 'orange',
+    tag: '🔥 聚会王牌 · 线下/联机',
+    name: '谁是卧底',
+    desc: '平民 / 卧底 / 白板 · 18大分类 450 组精选词',
+    badge: '3–16人',
+    badge2: '单屏 / 联机',
+    svg: '/assets/icons/undercover.png',
+    url: '/pages/local-setup/local-setup',
+  },
+  {
+    id: 'spyfall',
+    span: 1,
+    bg: 'blue',
+    tag: '单屏 / 联机',
+    name: '间谍危机',
+    desc: '30地点·互问抓间谍',
+    badge: '3–12人',
+    svg: '/assets/icons/spyfall.png',
+    url: '/subpackages/deduction/spyfall/spyfall',
+  },
+  {
+    id: 'werewolf',
+    span: 1,
+    bg: 'purple',
+    tag: '单屏 / 联机',
+    name: '狼人杀',
+    desc: '法官助手·支持开房联机',
+    badge: '4–16人',
+    svg: '/assets/icons/werewolf.png',
+    url: '/subpackages/deduction/werewolf/werewolf',
+  },
+  {
+    id: 'poker',
+    span: 2,
+    bg: 'green',
+    tag: '🍺 酒桌必备 · 随机抽牌 / 洗牌',
+    name: '聚会扑克牌',
+    desc: '随机翻出一张牌 · 一键洗牌 · 附酒桌 A–K 规则',
+    badge: '54张含王',
+    badge2: '不放回/无限',
+    svg: '/assets/icons/poker.png',
+    url: '/subpackages/toolkit/poker/poker',
+  },
+  {
+    id: 'avalon',
+    span: 1,
+    bg: 'yellow',
+    tag: '单屏 / 联机',
+    name: '阿瓦隆',
+    desc: '自动夜视·支持开房联机',
+    badge: '5–10人',
+    svg: '/assets/icons/avalon.png',
+    url: '/subpackages/deduction/avalon/avalon',
+  },
+  {
+    id: 'truth-dare',
+    span: 1,
+    bg: 'pink',
+    tag: '160题',
+    name: '真心话大冒险',
+    desc: '4大场景防重复抽题',
+    badge: '破冰',
+    svg: '/assets/icons/truth.png',
+    url: '/subpackages/icebreaker/truth-dare/truth-dare',
+  },
+  {
+    id: 'charades',
+    span: 1,
+    bg: 'cyan',
+    tag: '900词',
+    name: '疯狂猜词',
+    desc: '你比划我猜计时赛',
+    badge: '爆笑',
+    svg: '/assets/icons/charades.png',
+    url: '/subpackages/icebreaker/charades/charades',
+  },
+  {
+    id: 'number-bomb',
+    span: 1,
+    bg: 'amber',
+    tag: '扫雷',
+    name: '数字炸弹',
+    desc: '缩圈踩雷随机受罚',
+    badge: '秒开',
+    svg: '/assets/icons/bomb.png',
+    url: '/subpackages/icebreaker/number-bomb/number-bomb',
+  },
+  {
+    id: 'dice',
+    span: 1,
+    bg: 'lime',
+    tag: '摇一摇',
+    name: '大话骰盅',
+    desc: '摇骰+按住掀盅偷看',
+    badge: '1–6骰',
+    svg: '/assets/icons/dice.png',
+    url: '/subpackages/toolkit/dice/dice',
+  },
+  {
+    id: 'taboo',
+    span: 1,
+    bg: 'coral',
+    tag: 'Taboo',
+    name: '禁忌词挑战',
+    desc: '禁说4词·红蓝队PK',
+    badge: '50组词',
+    svg: '/assets/icons/taboo.png',
+    url: '/subpackages/icebreaker/taboo/taboo',
+  },
+  {
+    id: 'wheel',
+    span: 1,
+    bg: 'violet',
+    tag: '决策',
+    name: '聚会大转盘',
+    desc: '买单/惩罚自定义转',
+    badge: '自定义',
+    svg: '/assets/icons/wheel.png',
+    url: '/subpackages/toolkit/wheel/wheel',
+  },
+  {
+    id: 'finger-roulette',
+    span: 1,
+    bg: 'sky',
+    tag: '现场裁判',
+    name: '按手指',
+    desc: '多指同按3秒锁天选',
+    badge: '多指',
+    svg: '/assets/icons/finger.png',
+    url: '/subpackages/toolkit/finger-roulette/finger-roulette',
+  },
+];
+
+Page({
+  data: {
+    games: HALL_GAMES,
+  },
+
+  onOpenGame(e) {
+    vibrate();
+    const url = e.currentTarget.dataset.url;
+    if (url) wx.navigateTo({ url });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: '🎉 阿达西一起玩！谁是卧底/狼人杀/阿瓦隆/扑克牌/大话骰，12 款聚会游戏全都有！',
+      path: '/pages/home/home',
+    };
+  },
+});

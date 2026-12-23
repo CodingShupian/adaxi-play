@@ -1,0 +1,124 @@
+/* 方案 B · 潮玩便当盒混排风（Bento Neo-Pop） */
+
+/* 便当盒混排网格 */
+.bento-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20rpx;
+}
+
+.b-card {
+  width: calc((100% - 20rpx) / 2);
+  border-radius: 34rpx;
+  border: 5rpx solid #111111;
+  box-shadow: 6rpx 8rpx 0 #111111;
+  padding: 24rpx 22rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10rpx;
+  overflow: hidden;
+}
+
+.b-card--wide {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 26rpx;
+}
+
+/* 高饱和多巴胺波普色块 */
+.b-bg--orange { background: #ff6a1a; }
+.b-bg--blue { background: #3fa9f5; }
+.b-bg--purple { background: #a77bff; }
+.b-bg--green { background: #00d084; }
+.b-bg--yellow { background: #f7e018; }
+.b-bg--pink { background: #ff5492; }
+.b-bg--cyan { background: #4fe3f5; }
+.b-bg--amber { background: #ff9f1c; }
+.b-bg--lime { background: #b8f24d; }
+.b-bg--coral { background: #ff7a59; }
+.b-bg--violet { background: #c084fc; }
+.b-bg--sky { background: #56c2ff; }
+
+.b-tag {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 5rpx 14rpx;
+  border-radius: 12rpx;
+  background: #111111;
+  color: #ffffff;
+  font-size: 20rpx;
+  font-weight: 800;
+}
+
+.bw-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.bw-title {
+  font-size: 44rpx;
+  font-weight: 900;
+  color: #111111;
+  line-height: 1.15;
+}
+
+.b-name {
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #111111;
+  line-height: 1.15;
+}
+
+.b-desc {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: rgba(17, 17, 17, 0.82);
+  line-height: 1.4;
+}
+
+.bw-badges {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 6rpx;
+}
+
+.b-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 4rpx;
+}
+
+.b-pill {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  border-radius: 12rpx;
+  background: #ffffff;
+  border: 3rpx solid #111111;
+  font-size: 20rpx;
+  font-weight: 900;
+  color: #111111;
+}
+
+.b-pill--yellow {
+  background: #f7e018;
+}
+
+.bw-art {
+  width: 146rpx;
+  height: 146rpx;
+  flex-shrink: 0;
+  background: transparent;
+}
+
+.b-art {
+  width: 96rpx;
+  height: 96rpx;
+  flex-shrink: 0;
+  background: transparent;
+}

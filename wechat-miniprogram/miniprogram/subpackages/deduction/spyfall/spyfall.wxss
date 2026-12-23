@@ -1,0 +1,257 @@
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 22rpx;
+  border-radius: 22rpx;
+  background: #faf9f6;
+}
+
+.s-title {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.s-sub {
+  font-size: 22rpx;
+  color: #71717a;
+  margin-top: 4rpx;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.step-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 18rpx;
+  background: #f4f4f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  font-weight: 700;
+}
+
+.step-val {
+  min-width: 48rpx;
+  text-align: center;
+  font-size: 36rpx;
+  font-weight: 900;
+}
+
+.reveal-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.reveal-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.reveal-step {
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.pass-title {
+  font-size: 40rpx;
+  font-weight: 900;
+  color: #18181b;
+}
+
+.spy-card {
+  width: 100%;
+  min-height: 640rpx;
+  border-radius: 42rpx;
+  padding: 40rpx 32rpx;
+  background: linear-gradient(160deg, #edf5ff 0%, #ffffff 100%);
+  border: 3rpx solid #e4e4e7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.spy-card.is-open {
+  border-color: rgba(59, 130, 246, 0.6);
+  background: linear-gradient(160deg, #edf5ff 0%, #ffffff 100%);
+}
+
+.spy-card.is-spy {
+  border-color: rgba(244, 63, 94, 0.65);
+  background: linear-gradient(160deg, #fff0f4 0%, #fff0f4 100%);
+}
+
+.sc-badge {
+  font-size: 23rpx;
+  color: #52525b;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  background: #f4f4f5;
+}
+
+.sc-avatar {
+  font-size: 112rpx;
+}
+
+.sc-cta {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+.sc-big {
+  font-size: 56rpx;
+  font-weight: 900;
+  color: #18181b;
+}
+
+.is-spy-text {
+  color: #e11d48;
+}
+
+.sc-role {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #d97706;
+}
+
+.sc-tip {
+  font-size: 24rpx;
+  color: #52525b;
+  line-height: 1.55;
+  max-width: 520rpx;
+}
+
+.sc-warn {
+  font-size: 21rpx;
+  color: #71717a;
+}
+
+.timer-banner {
+  border-radius: 30rpx;
+  padding: 24rpx 28rpx;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(168, 85, 247, 0.14));
+  border: 2rpx solid rgba(59, 130, 246, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tb-label {
+  font-size: 23rpx;
+  color: #52525b;
+}
+
+.tb-clock {
+  font-size: 54rpx;
+  font-weight: 900;
+  margin-top: 6rpx;
+}
+
+.tb-clock.is-urgent {
+  color: #fb7185;
+}
+
+.loc-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.loc-chip {
+  width: calc((100% - 24rpx) / 3);
+  padding: 16rpx 10rpx;
+  border-radius: 20rpx;
+  background: #f4f4f5;
+  border: 2rpx solid #e4e4e7;
+  font-size: 23rpx;
+  font-weight: 600;
+  text-align: center;
+}
+
+.loc-chip.is-crossed {
+  opacity: 0.34;
+  text-decoration: line-through;
+}
+
+.accuse-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.accuse-item {
+  width: calc((100% - 14rpx) / 2);
+  padding: 20rpx;
+  border-radius: 22rpx;
+  background: #f4f4f5;
+  border: 2rpx solid #e4e4e7;
+  font-size: 26rpx;
+  font-weight: 700;
+  text-align: center;
+}
+
+.result-hero {
+  border-radius: 36rpx;
+  padding: 42rpx 30rpx;
+  text-align: center;
+  border: 3rpx solid #e4e4e7;
+}
+
+.result-hero.is-good {
+  background: linear-gradient(160deg, rgba(59, 130, 246, 0.32), #ffffff 76%);
+  border-color: rgba(59, 130, 246, 0.52);
+}
+
+.result-hero.is-spy {
+  background: linear-gradient(160deg, rgba(244, 63, 94, 0.32), #ffffff 76%);
+  border-color: rgba(244, 63, 94, 0.52);
+}
+
+.rh-emoji {
+  font-size: 88rpx;
+}
+
+.rh-title {
+  font-size: 42rpx;
+  font-weight: 900;
+  margin-top: 10rpx;
+}
+
+.rh-desc {
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  color: #52525b;
+  line-height: 1.5;
+}
+
+.roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.roster-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 20rpx;
+  border-radius: 20rpx;
+  background: #faf9f6;
+}
+
+.ri-name {
+  font-size: 27rpx;
+  font-weight: 700;
+}

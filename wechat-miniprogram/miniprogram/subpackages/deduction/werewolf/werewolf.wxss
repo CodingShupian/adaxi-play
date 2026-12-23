@@ -1,0 +1,349 @@
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.preset-chip {
+  padding: 12rpx 22rpx;
+  border-radius: 999rpx;
+  background: #f4f4f5;
+  border: 2rpx solid #e4e4e7;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #52525b;
+}
+
+.preset-chip.is-active {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.role-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 18rpx;
+  border-radius: 22rpx;
+  background: #faf9f6;
+}
+
+.rr-left {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.rr-icon {
+  font-size: 38rpx;
+}
+
+.rr-name {
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+.rr-desc {
+  font-size: 21rpx;
+  color: #71717a;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+}
+
+.step-btn {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 16rpx;
+  background: #f4f4f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  font-weight: 700;
+}
+
+.step-val {
+  min-width: 40rpx;
+  text-align: center;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.reveal-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.reveal-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.reveal-step {
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.pass-title {
+  font-size: 42rpx;
+  font-weight: 900;
+}
+
+.ww-card {
+  width: 100%;
+  min-height: 640rpx;
+  border-radius: 42rpx;
+  padding: 40rpx 32rpx;
+  background: linear-gradient(160deg, #f4f0ff 0%, #f4f0ff 100%);
+  border: 3rpx solid rgba(168, 85, 247, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.ww-card.camp-wolf {
+  background: linear-gradient(160deg, #fff0f4 0%, #19131c 100%);
+  border-color: rgba(244, 63, 94, 0.65);
+}
+
+.ww-card.camp-god {
+  background: linear-gradient(160deg, #fff9e6 0%, #1a1814 100%);
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+.ww-card.camp-villager {
+  background: linear-gradient(160deg, #1b2c4b 0%, #ffffff 100%);
+  border-color: rgba(59, 130, 246, 0.6);
+}
+
+.wc-seat {
+  font-size: 23rpx;
+  color: #52525b;
+  padding: 8rpx 22rpx;
+  border-radius: 999rpx;
+  background: #f4f4f5;
+}
+
+.wc-av,
+.wc-icon {
+  font-size: 110rpx;
+}
+
+.wc-cta {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #7c3aed;
+}
+
+.wc-role {
+  font-size: 54rpx;
+  font-weight: 900;
+}
+
+.wc-tip {
+  font-size: 24rpx;
+  color: #52525b;
+  line-height: 1.55;
+  max-width: 500rpx;
+}
+
+.wc-warn {
+  font-size: 21rpx;
+  color: #71717a;
+}
+
+.night-banner {
+  border-radius: 34rpx;
+  padding: 32rpx 28rpx;
+  background: linear-gradient(155deg, #f4f0ff 0%, #151829 100%);
+  border: 2rpx solid rgba(168, 85, 247, 0.45);
+}
+
+.nb-tag {
+  font-size: 23rpx;
+  color: #7c3aed;
+  font-weight: 700;
+}
+
+.nb-script {
+  margin-top: 10rpx;
+  font-size: 38rpx;
+  font-weight: 900;
+  color: #18181b;
+}
+
+.nb-desc {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #52525b;
+  line-height: 1.5;
+}
+
+.day-banner {
+  border-radius: 34rpx;
+  padding: 30rpx 28rpx;
+  background: linear-gradient(155deg, rgba(245, 158, 11, 0.25), #ffffff 78%);
+  border: 2rpx solid rgba(245, 158, 11, 0.48);
+}
+
+.db-tag {
+  font-size: 23rpx;
+  color: #d97706;
+  font-weight: 700;
+}
+
+.db-news {
+  margin-top: 10rpx;
+  font-size: 34rpx;
+  font-weight: 900;
+  color: #18181b;
+}
+
+.db-sub {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #e11d48;
+  font-weight: 700;
+}
+
+.witch-info {
+  padding: 16rpx 20rpx;
+  border-radius: 18rpx;
+  background: rgba(244, 63, 94, 0.14);
+  color: #e11d48;
+  font-size: 25rpx;
+  font-weight: 700;
+  margin-bottom: 16rpx;
+}
+
+.witch-btns {
+  display: flex;
+  gap: 14rpx;
+}
+
+.ww-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+}
+
+.ww-tile {
+  width: calc((100% - 28rpx) / 3);
+  padding: 20rpx 12rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+  border: 3rpx solid #e4e4e7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.ww-tile.is-dead {
+  opacity: 0.4;
+}
+
+.ww-tile.is-picked {
+  border-color: #a855f7;
+  background: rgba(168, 85, 247, 0.2);
+}
+
+.wt-av {
+  font-size: 42rpx;
+}
+
+.wt-seat {
+  font-size: 26rpx;
+  font-weight: 800;
+}
+
+.wt-role {
+  font-size: 21rpx;
+  color: #d97706;
+  font-weight: 700;
+}
+
+.wt-status {
+  font-size: 21rpx;
+  color: #059669;
+}
+
+.result-hero {
+  border-radius: 36rpx;
+  padding: 42rpx 30rpx;
+  text-align: center;
+  border: 3rpx solid #e4e4e7;
+}
+
+.result-hero.is-good {
+  background: linear-gradient(160deg, rgba(59, 130, 246, 0.32), #ffffff 76%);
+  border-color: rgba(59, 130, 246, 0.52);
+}
+
+.result-hero.is-wolf {
+  background: linear-gradient(160deg, rgba(244, 63, 94, 0.34), #ffffff 76%);
+  border-color: rgba(244, 63, 94, 0.55);
+}
+
+.rh-emoji {
+  font-size: 88rpx;
+}
+
+.rh-title {
+  font-size: 42rpx;
+  font-weight: 900;
+  margin-top: 10rpx;
+}
+
+.rh-desc {
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  color: #52525b;
+}
+
+.roster-list,
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+
+.roster-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 18rpx;
+  border-radius: 20rpx;
+  background: #faf9f6;
+}
+
+.ri-name {
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.log-line {
+  font-size: 23rpx;
+  color: #52525b;
+  padding: 12rpx 16rpx;
+  border-radius: 16rpx;
+  background: #faf9f6;
+  border-left: 6rpx solid #8b5cf6;
+}

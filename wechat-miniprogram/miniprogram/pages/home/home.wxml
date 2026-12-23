@@ -1,0 +1,37 @@
+<view class="page page--compact">
+  <!-- 方案 B：潮玩便当盒混排网格（12 款游戏一屏聚合，原生导航栏直出） -->
+  <view class="bento-grid">
+    <view
+      wx:for="{{games}}"
+      wx:key="id"
+      class="b-card {{item.span === 2 ? 'b-card--wide' : ''}} b-bg--{{item.bg}}"
+      data-url="{{item.url}}"
+      bindtap="onOpenGame"
+    >
+      <!-- 通栏大卡（如：谁是卧底、聚会扑克牌） -->
+      <block wx:if="{{item.span === 2}}">
+        <view class="bw-left">
+          <view class="b-tag">{{item.tag}}</view>
+          <view class="bw-title">{{item.name}}</view>
+          <view class="b-desc">{{item.desc}}</view>
+          <view class="bw-badges">
+            <text class="b-pill">{{item.badge}}</text>
+            <text class="b-pill b-pill--yellow" wx:if="{{item.badge2}}">{{item.badge2}}</text>
+          </view>
+        </view>
+        <image class="bw-art" src="{{item.svg}}" mode="aspectFit" />
+      </block>
+
+      <!-- 2 列标准便当方卡 -->
+      <block wx:else>
+        <view class="b-tag">{{item.tag}}</view>
+        <view class="b-name">{{item.name}}</view>
+        <view class="b-desc">{{item.desc}}</view>
+        <view class="b-foot">
+          <text class="b-pill">{{item.badge}}</text>
+          <image class="b-art" src="{{item.svg}}" mode="aspectFit" />
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

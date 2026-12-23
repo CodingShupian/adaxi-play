@@ -1,0 +1,49 @@
+<view
+  class="arena"
+  catchtouchstart="onTouchUpdate"
+  catchtouchmove="onTouchUpdate"
+  catchtouchend="onTouchUpdate"
+  catchtouchcancel="onTouchUpdate"
+>
+  <!-- 顶部控制与状态提示 -->
+  <view class="arena-top" catchtouchstart="noop" catchtouchend="noop">
+    <view class="at-row">
+      <text class="at-title">👆 手指轮盘</text>
+      <view class="pick-pills">
+        <text class="pp-btn {{winnerCount === 1 ? 'is-active' : ''}}" data-n="1" catchtap="onPickWinnerCount">选 1 人</text>
+        <text class="pp-btn {{winnerCount === 2 ? 'is-active' : ''}}" data-n="2" catchtap="onPickWinnerCount">选 2 人</text>
+      </view>
+    </view>
+    <view class="at-status">{{statusText}}</view>
+  </view>
+
+  <!-- 倒计时巨字 -->
+  <view class="center-hud" wx:if="{{countdown > 0 && !locked}}">
+    <view class="ch-num">{{countdown}}</view>
+    <view class="ch-sub">保持手指不要松开！</view>
+  </view>
+
+  <!-- 尚未放够手指时的引导 -->
+  <view class="center-hud" wx:elif="{{fingers.length < minRequired && !locked}}">
+    <view class="ch-emoji">🖐️</view>
+    <view class="ch-tip">请 {{minRequired}} 位以上玩家</view>
+    <view class="ch-sub">同时把手指按在屏幕任意位置</view>
+  </view>
+
+  <!-- 锁定结果提示 -->
+  <view class="center-hud" wx:elif="{{locked}}">
+    <view class="ch-win">🎉 天选之人已锁定！</view>
+    <view class="ch-sub">松开全部手指即可立刻开始下一轮</view>
+  </view>
+
+  <!-- 实时多指光环渲染 -->
+  <view
+    wx:for="{{fingers}}"
+    wx:key="id"
+    class="finger-ring {{item.isWinner ? 'is-winner' : ''}} {{locked && !item.isWinner ? 'is-loser' : ''}}"
+    style="left:{{item.x}}px;top:{{item.y}}px;border-color:{{item.color}};box-shadow:0 0 40rpx {{item.color}};"
+  >
+    <view class="fr-core" style="background:{{item.color}};"></view>
+    <text class="fr-label" wx:if="{{item.isWinner}}">👑</text>
+  </view>
+</view>

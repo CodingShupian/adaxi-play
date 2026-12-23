@@ -1,0 +1,77 @@
+<view class="page page--compact">
+  <!-- 范围切换 -->
+  <view class="panel" style="padding:20rpx 24rpx;">
+    <view class="panel-head" style="margin-bottom:12rpx;">
+      <text class="panel-title">💣 数字炸弹范围</text>
+      <text class="panel-hint">第 {{turns}} 次报数</text>
+    </view>
+    <view class="segmented">
+      <view
+        wx:for="{{rangeOptions}}"
+        wx:key="max"
+        class="segmented-item {{maxLimit === item.max ? 'is-active' : ''}}"
+        data-max="{{item.max}}"
+        bindtap="onPickRange"
+      >
+        1–{{item.max}}
+      </view>
+    </view>
+  </view>
+
+  <!-- 核心区间显示板 -->
+  <view class="bomb-stage {{exploded ? 'is-exploded' : ''}}">
+    <block wx:if="{{!exploded}}">
+      <view class="bs-eyebrow">当前安全数字范围（不含边界）</view>
+      <view class="bs-range">
+        <text class="bs-bound">{{minBound}}</text>
+        <text class="bs-sep">～</text>
+        <text class="bs-bound">{{maxBound}}</text>
+      </view>
+
+      <!-- 可视化缩圈进度条 -->
+      <view class="bar-track">
+        <view class="bar-safe" style="left:{{safeLeftPct}}%;width:{{safeWidthPct}}%;"></view>
+      </view>
+
+      <view class="bs-input-box">
+        <text class="bs-input-val">{{inputVal || '请输入数字'}}</text>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="boom-emoji">💥</view>
+      <view class="boom-title">BOOM！踩中炸弹 {{bombNumber}}！</view>
+      <view class="boom-punish" wx:if="{{punishment}}">
+        🎯 随机惩罚：{{punishment}}
+      </view>
+      <view class="boom-btns">
+        <button class="btn btn-secondary btn-sm" bindtap="onRollPunishment">🎲 换个惩罚</button>
+        <button class="btn btn-primary btn-sm" bindtap="onRestart">🔄 再来一局</button>
+      </view>
+    </block>
+  </view>
+
+  <!-- 内置防弹窗数字小键盘 -->
+  <view class="keypad" wx:if="{{!exploded}}">
+    <view class="kp-row">
+      <view class="kp-key" data-k="1" bindtap="onKey">1</view>
+      <view class="kp-key" data-k="2" bindtap="onKey">2</view>
+      <view class="kp-key" data-k="3" bindtap="onKey">3</view>
+    </view>
+    <view class="kp-row">
+      <view class="kp-key" data-k="4" bindtap="onKey">4</view>
+      <view class="kp-key" data-k="5" bindtap="onKey">5</view>
+      <view class="kp-key" data-k="6" bindtap="onKey">6</view>
+    </view>
+    <view class="kp-row">
+      <view class="kp-key" data-k="7" bindtap="onKey">7</view>
+      <view class="kp-key" data-k="8" bindtap="onKey">8</view>
+      <view class="kp-key" data-k="9" bindtap="onKey">9</view>
+    </view>
+    <view class="kp-row">
+      <view class="kp-key kp-del" bindtap="onBackspace">⌫</view>
+      <view class="kp-key" data-k="0" bindtap="onKey">0</view>
+      <view class="kp-key kp-ok" bindtap="onSubmitGuess">确认</view>
+    </view>
+  </view>
+</view>

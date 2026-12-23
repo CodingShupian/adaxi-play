@@ -1,0 +1,67 @@
+<view class="page page--compact">
+  <!-- 场景选择 -->
+  <view class="panel">
+    <view class="panel-head" style="margin-bottom:14rpx;">
+      <text class="panel-title">🎭 选择聚会氛围档位</text>
+      <button class="btn btn-ghost" bindtap="onOpenCustom">＋ 自定义题目</button>
+    </view>
+    <view class="deck-grid">
+      <view
+        wx:for="{{decks}}"
+        wx:key="id"
+        class="deck-chip {{activeDeckId === item.id ? 'is-active' : ''}}"
+        data-id="{{item.id}}"
+        bindtap="onPickDeck"
+      >
+        <text class="dc-icon">{{item.icon}}</text>
+        <text class="dc-name">{{item.name}}</text>
+      </view>
+    </view>
+    <view class="panel-hint" style="margin-top:14rpx;">{{activeDeckDesc}}（已抽 {{drawnCount}} 题，防重复）</view>
+  </view>
+
+  <!-- 题目展示卡片 -->
+  <view class="td-card {{cardType ? 'is-' + cardType : ''}}">
+    <block wx:if="{{currentText}}">
+      <view class="role-pill {{cardType === 'truth' ? 'role-pill--civilian' : 'role-pill--undercover'}}">
+        {{cardType === 'truth' ? '💬 真心话' : '⚡ 大冒险'}} · {{activeDeckName}}
+      </view>
+      <view class="td-text">{{currentText}}</view>
+      <view class="td-foot">不敢做？那就乖乖喝一杯/受罚吧 😈</view>
+    </block>
+    <block wx:else>
+      <view class="td-emoji">💘</view>
+      <view class="td-placeholder">点击下方按钮，抽取一道真心话或大冒险！</view>
+    </block>
+  </view>
+
+  <!-- 三种抽取按钮 -->
+  <view class="draw-row">
+    <button class="btn btn-truth flex-1" data-type="truth" bindtap="onDraw">💬 真心话</button>
+    <button class="btn btn-dare flex-1" data-type="dare" bindtap="onDraw">⚡ 大冒险</button>
+  </view>
+  <button class="btn btn-primary" data-type="random" bindtap="onDraw">🎲 随机盲盒（听天由命）</button>
+
+  <!-- 添加自定义题目弹窗 -->
+  <view class="modal-mask" wx:if="{{showCustomModal}}" bindtap="onCloseCustom">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">✨ 添加专属聚会题目</view>
+      <view class="segmented">
+        <view class="segmented-item {{customType === 'truth' ? 'is-active' : ''}}" data-t="truth" bindtap="onPickCustomType">💬 真心话</view>
+        <view class="segmented-item {{customType === 'dare' ? 'is-active' : ''}}" data-t="dare" bindtap="onPickCustomType">⚡ 大冒险</view>
+      </view>
+      <input
+        class="field-input"
+        maxlength="60"
+        value="{{customInput}}"
+        bindinput="onCustomInput"
+        placeholder="输入你想加入的题目内容..."
+      />
+      <view class="panel-hint">已添加 {{customCount}} 道自定义题目，将在当前档位参与抽题。</view>
+      <view class="modal-actions">
+        <button class="btn btn-secondary flex-1" bindtap="onCloseCustom">关闭</button>
+        <button class="btn btn-primary flex-1" bindtap="onSaveCustom">添加题目</button>
+      </view>
+    </view>
+  </view>
+</view>
