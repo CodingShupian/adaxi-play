@@ -184,10 +184,11 @@
   function renderJoinBox(prefix, digits, desc) {
     return (
       '<div class="card">' +
-        '<div class="lbl">🔑 加入好友房间（离线免联网）</div>' +
+        '<div class="lbl">🔑 加入或创建房间（离线免联网）</div>' +
         '<div class="sub mt-8 mb-8">' + esc(desc) + '</div>' +
         '<input class="code-inp" id="' + prefix + '-join-inp" type="tel" inputmode="numeric" maxlength="10" placeholder="输入 ' + digits + ' 位数字房间码" />' +
         '<button type="button" class="btn-ok mt-10" id="' + prefix + '-join-btn">🚀 加入房间</button>' +
+        '<button type="button" class="btn-main mt-10" id="' + prefix + '-create-room">🔢 创建房间号</button>' +
       '</div>'
     );
   }
@@ -473,7 +474,7 @@
           '</div>' +
         '</div>' +
         (s.mode === 'room'
-          ? '<button type="button" class="btn-main" id="uc-create-room">🔢 创建房间号</button>'
+          ? ''
           : '<button type="button" class="btn-main" id="uc-start">🃏 开始发牌（' + s.playerCount + '人局）</button>'
         )
       );
@@ -798,7 +799,7 @@
           '</div>' +
         '</div>' +
         (s.mode === 'room'
-          ? '<button type="button" class="btn-main" id="sp-create-room">🔢 创建房间号</button>'
+          ? ''
           : '<button type="button" class="btn-main" id="sp-go">🗺️ 发牌开始（' + s.count + '人局）</button>'
         )
       );
@@ -1046,7 +1047,7 @@
           '</div>' +
         '</div>' +
         (s.mode === 'room'
-          ? '<button type="button" class="btn-main" id="ww-create-room">🔢 创建房间号</button>'
+          ? ''
           : '<button type="button" class="btn-main" id="ww-start">🐺 开始发身份牌</button>'
         )
       );
@@ -1287,7 +1288,7 @@
           '</div>' +
         '</div>' +
         (s.mode === 'room'
-          ? '<button type="button" class="btn-main" id="av-create-room">🔢 创建房间号</button>'
+          ? ''
           : '<button type="button" class="btn-main" id="av-go">⚔️ 发牌并分发视野（' + s.count + '人）</button>'
         )
       );
